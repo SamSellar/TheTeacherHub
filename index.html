@@ -2149,7 +2149,7 @@ let rSem='1',rStu='',rEv=true;
 window.rpCtx=()=>({sem:rSem,id:rStu});window.rpLimit=()=>limit();
 stPages['Comment builder']=()=>{rSem=reportSem||rSem;const s=S.students.find(x=>x.id===(stStudent||rStu));rStu=s?s.id:'';const r=s?rep(rSem,s.id):{};const bk=bank();
  const list=S.students,idx=s?list.indexOf(s):-1;
- return `<div class="row section">${stPerson()}<select aria-label="Semester" onchange="reportSem=this.value;render()">${stOptions(['1','2'],reportSem)}</select>${stBtn('Load student',"stStudent=stVal('stPerson');render()",true)}${s?`${stBtn('◀ Previous',`rpStep(-1)`)}${stBtn('Next ▶',`rpStep(1)`)}`:''}</div>`+
+ return `<div class="row section">${stPerson()}<select aria-label="Semester" onchange="reportSem=this.value;render()">${['1','2'].map(v=>`<option value="${v}" ${String(reportSem)===v?'selected':''}>Semester ${v}</option>`).join('')}</select>${stBtn('Load student',"stStudent=stVal('stPerson');render()",true)}${s?`${stBtn('◀ Previous',`rpStep(-1)`)}${stBtn('Next ▶',`rpStep(1)`)}`:''}</div>`+
  (s?`<div class="rp-grid"><div>${card('Draft for '+e(first(s)),`<p class="muted">You write the comment. Phrases below only insert your own saved wording. Check every statement against the evidence.</p>
   <div class="st-grid">${[['attitude','Learning attitude'],['habits','Work habits'],['progress','Progress']].map(([k,l])=>`<label class="field">${l}<select id="rp_${k}"><option value=""></option>${bk[k].map(x=>`<option>${e(x)}</option>`).join('')}</select></label>`).join('')}</div>
   ${stArea('Specific strengths','stStrength',r.strengths)}${stArea('Areas for improvement / next steps','stNext',r.next)}${stBtn('Build draft','rpBuild()',true)}
@@ -2172,7 +2172,7 @@ document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='stComment')
 window.rFilter='';
 function state(s){const r=rep(rSem,s.id),n=String(r.comment||'').length;return{status:r.status||'Not started',n,over:n>limit(),noEv:!evidenceFor(s.id).length}}
 stPages['Reporting tracker']=()=>{rSem=reportSem||rSem;const all=S.students.map(s=>({s,...state(s)})),done=all.filter(x=>x.status==='Complete').length,rows=all.filter(x=>!window.rFilter||x.status===window.rFilter);
- return `<div class="row section"><label>Semester <select onchange="reportSem=this.value;render()">${stOptions(['1','2'],reportSem)}</select></label><label>Show <select onchange="rFilter=this.value;render()"><option value="">All</option>${STATUS.map(x=>`<option ${window.rFilter===x?'selected':''}>${x}</option>`).join('')}</select></label>${stBtn('Export CSV','rpCsv()')}${stBtn('Print class report pack','rpPack()')}</div>
+ return `<div class="row section"><label>Show semester <select onchange="reportSem=this.value;render()">${['1','2'].map(v=>`<option value="${v}" ${String(reportSem)===v?'selected':''}>Semester ${v}</option>`).join('')}</select></label><label>Show <select onchange="rFilter=this.value;render()"><option value="">All</option>${STATUS.map(x=>`<option ${window.rFilter===x?'selected':''}>${x}</option>`).join('')}</select></label>${stBtn('Export CSV','rpCsv()')}${stBtn('Print class report pack','rpPack()')}</div>
  <div class="rp-prog" role="progressbar" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${all.length}"><i style="width:${all.length?100*done/all.length:0}%"></i></div><p>${done} of ${all.length} complete</p>
  <div class="scroll"><table><tr><th>Student</th><th>Status</th><th>Characters</th><th>Flags</th><th></th></tr>${rows.map(x=>`<tr><td>${e(x.s.name)}</td><td>${e(x.status)}</td><td class="${x.over?'rp-over':''}">${x.n} / ${limit()}</td><td>${[x.over?'Over limit':'',x.noEv&&x.status!=='Complete'?'No evidence':'',x.status==='Complete'&&!x.n?'Complete but empty':''].filter(Boolean).join(', ')||'—'}</td><td>${stBtn('Edit',`stStudent=${J(x.s.id)};stGo('Comment builder')`)}</td></tr>`).join('')}</table></div>`};
 window.rpCsv=()=>{const rows=[['Student','Semester','Status','Characters','Comment']].concat(S.students.map(s=>{const r=rep(rSem,s.id);return [s.name,rSem,r.status||'Not started',String(r.comment||'').length,r.comment||'']}));download(`reports-semester-${rSem}.csv`,rows.map(r=>r.map(csvCell).join(',')).join('\n'),'text/csv')};
@@ -2651,12 +2651,13 @@ function inner(){const{sem,id}=ctxIds();const t=tick(id,sem),pr=prons()[id]||'';
   ${sim?`<p class="tb-warn">This is ${Math.round(sim.j*100)}% similar to ${esc(sim.name)}’s comment. Add a real example or reword a sentence to make it more individual.</p>`:''}
   <div class="row"><button type="button" class="primary" onclick="tbUse()" ${res.text?'':'disabled'}>Use in comment box</button><button type="button" onclick="tbRegen()">New version</button>${res.mode==='ticked'&&n>lim?'<button type="button" onclick="tbFit(1)">Shorten to fit</button>':''}${res.mode==='ticked'&&t.fit?'<button type="button" onclick="tbFit(0)">Restore detail</button>':''}</div>
   <p class="muted">Everything here comes from your ticks and words. Read it, then edit freely in the comment box below before saving.</p></div></div></div>`}
-function html(){return `<section class="tb card" id="tb"><h2>Build from ticks</h2><p class="muted">Tick what is true for ${esc(first())}. The studio writes it up in flowing sentences, in your voice, and you can reword any sentence.</p><div id="tbBody">${inner()}</div></section>`}
+function html(){return `<section class="tb card" id="tb"><h2>Build from ticks</h2><p class="muted">Tick what is true for ${esc(first())}. The studio writes it up in flowing sentences, in your voice, and you can reword any sentence.</p><div id="tbBody">${inner()}</div><div class="row tb-reset"><button type="button" onclick="tbReset()">Reset all for ${esc(first())}</button><span class="muted">Clears every tick, example and extra word for this semester. Your saved comment is not changed.</span></div></section>`}
 function paint(){const b=el('tbBody');if(!b)return;const y=window.scrollY;b.innerHTML=inner();window.scrollTo(0,y)}
 const upd=fn=>{const{sem,id}=ctxIds();const t=tick(id,sem);fn(t,id,sem);save();paint()};
 window.tbTog=(id,o)=>{o?openAreas.add(id):openAreas.delete(id)};
 window.tbOv=v=>upd(t=>{t.overall=t.overall===v?0:v});
 window.tbPr=v=>upd((t,id)=>{prons()[id]=v});
+window.tbReset=()=>{const{sem,id}=ctxIds();const o=store();const k=sem+'-'+id;if(!o[k])return;if(!confirm('Clear every tick for '+first()+' in Semester '+sem+'? Your saved comment is not changed.'))return;delete o[k];save();paint()};
 window.tbTone=v=>upd(t=>{t.tone=v});
 window.tbAreas=y=>ARE(y);window.tbV3=v3;
 window.tbYear=v=>{if(!YEARS.includes(String(v)))return;ext().commentYear=String(v);save();paint()};
@@ -2701,7 +2702,7 @@ const css=document.createElement('style');css.textContent=`
 .tb-ck{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:14px;line-height:1.3;cursor:pointer}.tb-ck input{margin-top:3px;flex:0 0 auto}
 .tb-add{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 12px}.tb-add input{flex:1 1 220px}.tb-add small{flex-basis:100%}
 .tb-home{margin:6px 0 8px;padding:8px 10px;border-radius:10px;background:var(--soft)}.tb-home b{display:block;margin-bottom:2px;font-size:13px}
-.tb-bar{position:relative;height:8px;border-radius:99px;background:var(--soft);margin:12px 0 4px;overflow:hidden}.tb-bar i{position:absolute;top:0;bottom:0;background:color-mix(in srgb,#2e9d66 28%,transparent)}.tb-bar b{position:absolute;left:0;top:0;bottom:0;border-radius:99px}.tb-bar b.ok{background:#2e9d66}.tb-bar b.under{background:#e0a800}.tb-bar b.over{background:#d33}
+.tb-reset{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);align-items:center;gap:10px;flex-wrap:wrap}.tb-bar{position:relative;height:8px;border-radius:99px;background:var(--soft);margin:12px 0 4px;overflow:hidden}.tb-bar i{position:absolute;top:0;bottom:0;background:color-mix(in srgb,#2e9d66 28%,transparent)}.tb-bar b{position:absolute;left:0;top:0;bottom:0;border-radius:99px}.tb-bar b.ok{background:#2e9d66}.tb-bar b.under{background:#e0a800}.tb-bar b.over{background:#d33}
 .tb-hint{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:13px;margin:8px 0}.tb-hint ul{margin:4px 0 0;padding-left:18px}
 .tb-prev{font-size:16px;line-height:1.6;min-height:60px}.tb-s{display:inline}.tb-re{border:0!important;background:transparent!important;color:var(--accent)!important;padding:0 4px!important;min-height:0!important;font-size:15px;cursor:pointer;opacity:.55}.tb-s:hover .tb-re,.tb-re:focus{opacity:1}
 .tb-meta{display:flex;justify-content:space-between;gap:8px;margin:10px 0;font-size:13px;font-variant-numeric:tabular-nums}.tb-warn{background:#fff6dd;border:1px solid #f0d58a;border-radius:10px;padding:8px 10px;font-size:13px;color:#6b4e00}
@@ -2859,7 +2860,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.1.2',SCHEMA=3;
+const APP_VERSION='3.2.0',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
@@ -3067,7 +3068,7 @@ const _r=render;render=function(){try{if(S.theme==='Botanical'&&!ext().uiTheme3)
 /* ATLAS 3 · shell: tidy sidebar, slim/regular sidebar setting, quiet planner cards, honest save status */
 (function(){
 'use strict';
-const ui=()=>{const x=ext();x.ui??={sidebar:'regular'};return x.ui};
+const ui=()=>{const x=ext();x.ui??={sidebar:'slim'};if(!x.ui.autoHide1){x.ui.autoHide1=1;x.ui.sidebar='slim'}return x.ui};
 const el=id=>document.getElementById(id);
 const css=document.createElement('style');css.id='hub3-shell-css';css.textContent=`
 /* ---------- sidebar: brand, nav, footer ---------- */
@@ -3090,16 +3091,19 @@ body.hub3 #shellCollapse{grid-column:1/-1;display:flex;align-items:center;justif
 
 /* ---------- slim sidebar ---------- */
 @media(min-width:901px){
-body.hub3.ui-slim.cloudReady:not(.board)>aside{width:68px!important;overflow:hidden!important;transition:width .16s ease,box-shadow .16s ease;z-index:60}
-body.hub3.ui-slim.cloudReady:not(.board)>main{margin-left:68px!important;width:calc(100% - 68px)!important}
-body.hub3.ui-slim.cloudReady:not(.board)>aside:is(:hover,:focus-within){width:244px!important;box-shadow:12px 0 40px rgba(10,14,40,.35)}
+body.hub3.ui-slim.cloudReady:not(.board)>aside{width:72px!important;overflow:hidden!important;transition:width .34s cubic-bezier(.3,1.35,.5,1) .22s,box-shadow .3s ease .22s,border-radius .3s ease .22s;z-index:60}
+body.hub3.ui-slim.cloudReady:not(.board)>main{margin-left:72px!important;width:calc(100% - 72px)!important}
+body.hub3.ui-slim.cloudReady:not(.board)>aside:is(:hover,:focus-within){width:252px!important;box-shadow:12px 0 40px rgba(10,14,40,.35);border-radius:0 26px 26px 0;transition-delay:.04s}
+body.hub3.ui-slim>aside:is(:hover,:focus-within) :is(.brandcopy,.railfoot,.header-actions){animation:shellFade .3s ease .08s both}
+@keyframes shellFade{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){body.hub3.ui-slim.cloudReady:not(.board)>aside{transition:none!important}body.hub3.ui-slim>aside *{animation:none!important}}
 body.hub3.ui-slim>aside:not(:hover):not(:focus-within) :is(.brandcopy,.railfoot,.v11-menu){display:none!important}
 body.hub3.ui-slim>aside:not(:hover):not(:focus-within) #nav .v11-group>summary{font-size:0!important;justify-content:center;padding:11px 0!important}
 body.hub3.ui-slim>aside:not(:hover):not(:focus-within) #nav .v11-group>summary::after{display:none!important}
-body.hub3.ui-slim>aside:not(:hover):not(:focus-within) #nav .v11-group>summary>span{font-size:18px!important;width:auto!important}
+body.hub3.ui-slim>aside:not(:hover):not(:focus-within) #nav .v11-group>summary>span{font-size:23px!important;width:auto!important}
 body.hub3.ui-slim>aside:not(:hover):not(:focus-within) .header-actions{grid-template-columns:1fr!important}
 body.hub3.ui-slim>aside:not(:hover):not(:focus-within) .header-actions button{font-size:0!important}
-body.hub3.ui-slim>aside:not(:hover):not(:focus-within) .header-actions button:first-child{display:none!important}
+body.hub3.ui-slim>aside:not(:hover):not(:focus-within) .header-actions button:first-child,body.hub3.ui-slim>aside:not(:hover):not(:focus-within) #shellCollapse{display:none!important}
 body.hub3.ui-slim>aside:not(:hover):not(:focus-within) .header-actions button::first-letter{font-size:16px}
 body.hub3.ui-slim>aside:not(:hover):not(:focus-within) .brand{justify-content:center}
 }
@@ -3176,12 +3180,13 @@ body.hub3.cloudReady:not(.board) #app .hero .hero-clock small{font-size:12px;col
 `;document.head.appendChild(css);
 
 /* ---------- sidebar mode ---------- */
-function applyMode(){document.body.classList.toggle('ui-slim',ui().sidebar==='slim')}
+const isSlim=()=>ui().sidebar==='slim';
+function applyMode(){document.body.classList.toggle('ui-slim',isSlim())}
 window.shellSidebar=m=>{ui().sidebar=m==='slim'?'slim':'regular';save();applyMode();paintCollapse()};
-function paintCollapse(){const a=document.querySelector('aside .header-actions');if(!a)return;let b=el('shellCollapse');if(!b){b=document.createElement('button');b.id='shellCollapse';b.type='button';b.onclick=()=>shellSidebar(ui().sidebar==='slim'?'regular':'slim');a.appendChild(b)}
- b.textContent=ui().sidebar==='slim'?'⇥ Keep open':'⇤ Slim sidebar';b.setAttribute('aria-pressed',ui().sidebar==='slim')}
+function paintCollapse(){const a=document.querySelector('aside .header-actions');if(!a)return;let b=el('shellCollapse');if(!b){b=document.createElement('button');b.id='shellCollapse';b.type='button';b.onclick=()=>shellSidebar(isSlim()?'regular':'slim');a.appendChild(b)}
+ b.textContent=isSlim()?'⇥ Keep open':'⇤ Auto-hide';b.setAttribute('aria-pressed',isSlim())}
 const _ap=stPages['ATLAS appearance & recovery'];
-stPages['ATLAS appearance & recovery']=()=>card('Sidebar',`<label class="field">Sidebar style<select onchange="shellSidebar(this.value);render()"><option value="regular" ${ui().sidebar!=='slim'?'selected':''}>Regular: icons and labels</option><option value="slim" ${ui().sidebar==='slim'?'selected':''}>Slim: icons only, opens when you hover</option></select></label><p class="muted">Slim gives the planner and tables about 180px more room. Hover or tab into the sidebar to open it.</p>`)+_ap();
+stPages['ATLAS appearance & recovery']=()=>card('Sidebar',`<label class="field">Sidebar style<select onchange="shellSidebar(this.value);render()"><option value="regular" ${!isSlim()?'selected':''}>Regular: icons and labels</option><option value="slim" ${isSlim()?'selected':''}>Auto-hide: icons only, opens when you hover</option></select></label><p class="muted">Slim gives the planner and tables about 180px more room. Hover or tab into the sidebar to open it.</p>`)+_ap();
 
 /* ---------- save status ---------- */
 let pill=null,last=null,state='saved',lastText='';
