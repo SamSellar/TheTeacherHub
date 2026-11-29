@@ -2860,7 +2860,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.2.0',SCHEMA=3;
+const APP_VERSION='3.2.1',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
@@ -3091,21 +3091,21 @@ body.hub3 #shellCollapse{grid-column:1/-1;display:flex;align-items:center;justif
 
 /* ---------- slim sidebar ---------- */
 @media(min-width:901px){
-body.hub3.ui-slim.cloudReady:not(.board)>aside{width:72px!important;overflow:hidden!important;transition:width .34s cubic-bezier(.3,1.35,.5,1) .22s,box-shadow .3s ease .22s,border-radius .3s ease .22s;z-index:60}
+body.hub3.ui-slim.cloudReady:not(.board)>aside{width:72px!important;overflow:hidden!important;transition:width .34s cubic-bezier(.3,1.35,.5,1) .05s,box-shadow .3s ease .05s,border-radius .3s ease .05s;z-index:60}
 body.hub3.ui-slim.cloudReady:not(.board)>main{margin-left:72px!important;width:calc(100% - 72px)!important}
-body.hub3.ui-slim.cloudReady:not(.board)>aside:is(:hover,:focus-within){width:252px!important;box-shadow:12px 0 40px rgba(10,14,40,.35);border-radius:0 26px 26px 0;transition-delay:.04s}
-body.hub3.ui-slim>aside:is(:hover,:focus-within) :is(.brandcopy,.railfoot,.header-actions){animation:shellFade .3s ease .08s both}
+body.hub3.ui-slim.cloudReady:not(.board)>aside:is(.shell-open,:has(:focus-visible)){width:252px!important;box-shadow:12px 0 40px rgba(10,14,40,.35);border-radius:0 26px 26px 0;transition-delay:.04s}
+body.hub3.ui-slim>aside:is(.shell-open,:has(:focus-visible)) :is(.brandcopy,.railfoot,.header-actions){animation:shellFade .3s ease .08s both}
 @keyframes shellFade{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){body.hub3.ui-slim.cloudReady:not(.board)>aside{transition:none!important}body.hub3.ui-slim>aside *{animation:none!important}}
-body.hub3.ui-slim>aside:not(:hover):not(:focus-within) :is(.brandcopy,.railfoot,.v11-menu){display:none!important}
-body.hub3.ui-slim>aside:not(:hover):not(:focus-within) #nav .v11-group>summary{font-size:0!important;justify-content:center;padding:11px 0!important}
-body.hub3.ui-slim>aside:not(:hover):not(:focus-within) #nav .v11-group>summary::after{display:none!important}
-body.hub3.ui-slim>aside:not(:hover):not(:focus-within) #nav .v11-group>summary>span{font-size:23px!important;width:auto!important}
-body.hub3.ui-slim>aside:not(:hover):not(:focus-within) .header-actions{grid-template-columns:1fr!important}
-body.hub3.ui-slim>aside:not(:hover):not(:focus-within) .header-actions button{font-size:0!important}
-body.hub3.ui-slim>aside:not(:hover):not(:focus-within) .header-actions button:first-child,body.hub3.ui-slim>aside:not(:hover):not(:focus-within) #shellCollapse{display:none!important}
-body.hub3.ui-slim>aside:not(:hover):not(:focus-within) .header-actions button::first-letter{font-size:16px}
-body.hub3.ui-slim>aside:not(:hover):not(:focus-within) .brand{justify-content:center}
+body.hub3.ui-slim>aside:not(.shell-open):not(:has(:focus-visible)) :is(.brandcopy,.railfoot,.v11-menu){display:none!important}
+body.hub3.ui-slim>aside:not(.shell-open):not(:has(:focus-visible)) #nav .v11-group>summary{font-size:0!important;justify-content:center;padding:11px 0!important}
+body.hub3.ui-slim>aside:not(.shell-open):not(:has(:focus-visible)) #nav .v11-group>summary::after{display:none!important}
+body.hub3.ui-slim>aside:not(.shell-open):not(:has(:focus-visible)) #nav .v11-group>summary>span{font-size:23px!important;width:auto!important}
+body.hub3.ui-slim>aside:not(.shell-open):not(:has(:focus-visible)) .header-actions{grid-template-columns:1fr!important}
+body.hub3.ui-slim>aside:not(.shell-open):not(:has(:focus-visible)) .header-actions button{font-size:0!important}
+body.hub3.ui-slim>aside:not(.shell-open):not(:has(:focus-visible)) .header-actions button:first-child,body.hub3.ui-slim>aside:not(.shell-open):not(:has(:focus-visible)) #shellCollapse{display:none!important}
+body.hub3.ui-slim>aside:not(.shell-open):not(:has(:focus-visible)) .header-actions button::first-letter{font-size:16px}
+body.hub3.ui-slim>aside:not(.shell-open):not(:has(:focus-visible)) .brand{justify-content:center}
 }
 
 /* ---------- dashboard shortcuts: one calm row ---------- */
@@ -3210,6 +3210,16 @@ function tidyHero(){if(document.body.classList.contains('board'))return;const h=
  const day=d.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const t=pill?pill.textContent.trim():'';
  if(/not configured/i.test(t))h2.innerHTML=e(day)+' · <a href="#" onclick="event.preventDefault();stView=\'\';settings=\'School calendar\';go(\'Info & Settings\')">Add term dates</a>';else h2.textContent=day+(t?' · '+t:'')}
 const _r=render;render=function(){_r();tidyHero();applyMode();paintCollapse();watchCloud();ensurePill()};
+
+/* sidebar auto-hide: opens on hover, stays open for a moment after the mouse leaves (so a slip does not close it) */
+(function(){let t=0;const side=()=>document.querySelector('body>aside');
+ const open=()=>{clearTimeout(t);const a=side();if(a)a.classList.add('shell-open')};
+ const close=()=>{clearTimeout(t);const a=side();if(a)a.classList.remove('shell-open')};
+ document.addEventListener('mouseover',e=>{const a=side();if(a&&a.contains(e.target))open()});
+ document.addEventListener('mouseout',e=>{const a=side();if(!a||!a.contains(e.target))return;if(e.relatedTarget&&a.contains(e.relatedTarget))return;clearTimeout(t);t=setTimeout(close,1600)});
+ document.addEventListener('mousedown',e=>{const a=side();if(a&&a.classList.contains('shell-open')&&!a.contains(e.target))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+})();
 })();
 
 </script>
