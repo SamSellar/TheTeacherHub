@@ -2860,7 +2860,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.2.1',SCHEMA=3;
+const APP_VERSION='3.2.2',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
@@ -3216,7 +3216,7 @@ const _r=render;render=function(){_r();tidyHero();applyMode();paintCollapse();wa
  const open=()=>{clearTimeout(t);const a=side();if(a)a.classList.add('shell-open')};
  const close=()=>{clearTimeout(t);const a=side();if(a)a.classList.remove('shell-open')};
  document.addEventListener('mouseover',e=>{const a=side();if(a&&a.contains(e.target))open()});
- document.addEventListener('mouseout',e=>{const a=side();if(!a||!a.contains(e.target))return;if(e.relatedTarget&&a.contains(e.relatedTarget))return;clearTimeout(t);t=setTimeout(close,1600)});
+ document.addEventListener('mouseout',e=>{const a=side();if(!a||!a.contains(e.target))return;if(e.relatedTarget&&a.contains(e.relatedTarget))return;clearTimeout(t);t=setTimeout(close,500)});
  document.addEventListener('mousedown',e=>{const a=side();if(a&&a.classList.contains('shell-open')&&!a.contains(e.target))close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 })();
