@@ -1549,8 +1549,17 @@ window.puSlotAdd=()=>{const v=k=>document.getElementById(k).value,terms=[1,2,3,4
 window.puSubjectColour=(n,c)=>{plStore().colours[n]=c;save()};
 window.puSubjectNotes=(n,v)=>{(plStore().subjectDefaults??={})[n]={...(plStore().subjectDefaults[n]||{}),notes:v};save()};
 window.puAddSubject=()=>{const n=prompt('New subject name');if(!n||!n.trim())return;if(!plSubjectNames().includes(n.trim())){plStore().labels.push(n.trim())}save();render()};
+window.puImportTimetable=inp=>{const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const r=new FileReader();r.onload=()=>{let j;try{j=JSON.parse(r.result)}catch(x){alert('That file is not a timetable file.');return}
+ const rows=Array.isArray(j)?j:j.timetable;const ok=Array.isArray(rows)&&rows.length&&rows.every(x=>x&&days.includes(x.day)&&/^\d\d:\d\d$/.test(x.start||'')&&/^\d\d:\d\d$/.test(x.end||'')&&x.start<x.end&&typeof x.subject==='string'&&x.subject.trim());
+ if(!ok){alert('That file is not a valid timetable (needs day, start, end and subject for every lesson).');return}
+ if(!confirm('Replace your recurring timetable with '+rows.length+' lessons from this file? You can Undo straight afterwards.'))return;
+ snapshot('Import timetable');const seen=new Set();S.timetable=rows.map(x=>{let id='tt-'+x.day.slice(0,3)+x.start.replace(':','');while(seen.has(id))id+='b';seen.add(id);const o={id,day:x.day,start:x.start,end:x.end,subject:x.subject.trim(),name:String(x.name||'')};if(Array.isArray(x.terms)&&x.terms.length&&x.terms.length<4)o.terms=x.terms.filter(t=>[1,2,3,4].includes(t));return o});
+ const st=plStore();for(const n of new Set(S.timetable.map(x=>x.subject)))if(!st.labels.includes(n))st.labels.push(n);
+ if(j.colours&&typeof j.colours==='object')for(const[n,c]of Object.entries(j.colours))if(/^#[0-9a-f]{6}$/i.test(c))st.colours[n]=c;
+ save();render();toast('Timetable imported ('+rows.length+' lessons)')};r.readAsText(f)};
 stPages['Timetable editor']=()=>{const subs=plSubjectNames();
  return `<div class="pu-editor"><p class="muted">The recurring timetable generates every week. Dragging a lesson in the planner never changes it. Untick terms to build a different timetable for each term.</p>
+ <div class="card"><h2>Import timetable file</h2><p class="muted">Load a timetable file (.json) to replace your recurring weekly timetable and subject colours. Dated changes you already made are kept. Use Undo in the planner if you change your mind.</p><input type="file" accept=".json,application/json" aria-label="Choose a timetable file" onchange="puImportTimetable(this)"></div>
  <div class="grid"><div class="card"><h2>Subjects</h2><div class="scroll"><table><tr><th>Subject</th><th>Colour</th><th>Default notes for new lessons</th></tr>${subs.map(n=>`<tr><td>${e(n)}</td><td><input type="color" aria-label="Colour for ${e(n)}" value="${plColour(n)}" onchange="puSubjectColour(${J(n)},this.value)"></td><td><textarea rows="2" aria-label="Default notes for ${e(n)}" onchange="puSubjectNotes(${J(n)},this.value)">${e((plStore().subjectDefaults||{})[n]?.notes||'')}</textarea></td></tr>`).join('')}</table></div><button onclick="puAddSubject()">＋ New subject</button></div>
  <div class="card"><h2>Add recurring slot</h2><div class="row"><select id="puND">${days.map(d=>`<option>${d}</option>`).join('')}</select><select id="puNS">${subs.map(n=>`<option>${e(n)}</option>`).join('')}</select><input id="puN1" type="time" value="09:00" aria-label="Start"><input id="puN2" type="time" value="10:00" aria-label="End">${[1,2,3,4].map(n=>`<label class="pu-term"><input id="puNT${n}" type="checkbox" checked>T${n}</label>`).join('')}<button class="primary" onclick="puSlotAdd()">Add</button></div></div></div>
  ${days.map(d=>{const rows=S.timetable.filter(x=>x.day===d).sort((a,b)=>a.start.localeCompare(b.start));return `<div class="card"><h2>${d}</h2>${rows.length?`<div class="scroll"><table><tr><th>Subject</th><th>Start</th><th>End</th><th>Terms</th><th></th></tr>${rows.map(slotRow).join('')}</table></div>`:'<p class="muted">No recurring lessons.</p>'}</div>`}).join('')}</div>`};
@@ -2043,8 +2052,27 @@ function classroomForm(html){
  ta('stIntent','intent','Learning intention');ta('stCriteria','criteria','Success criteria');ta('stTask','task','Independent task');
  html=html.replace(/<label class="field">Coming up next(<input id="stNext"[^>]*>)<\/label>/,(m,c)=>hdRow('next','Coming up next',c.replace('<input ','<input aria-label="Coming up next text" ')));
  const extra=`<div class="bd-fld bd-extra"><label class="field">Board title <small class="muted">(leave blank for the greeting)</small><input id="bdTitle" value="${e(bs().title||'')}" placeholder="e.g. Tasks to finish" onchange="bdTitle(this.value)"></label><div class="bd-lblrow"><span class="muted">Also on the board:</span>${[['schedule','Today’s timetable'],['timer','Timer']].map(([k,n])=>`<label class="bd-show"><input type="checkbox" ${a2().boardHidden.includes(k)?'':'checked'} onchange="bdShow('${k}',this.checked)"> ${n}</label>`).join('')}</div><p class="muted">Edit any heading above to rename it, and untick Show on board to hide a panel. Save the result as a preset to reuse it.</p></div>`;
- return html.replace(/(<h[23]>Classroom display<\/h[23]>)/,'$1'+extra)}
+ const img=bs().image;const imgFld=hdRow('image','Reference image',`<div class="bd-imgrow">${img?`<img class="bd-thumb" src="${img}" alt="Board image preview">`:''}<div><input type="file" id="bdImg" accept="image/*" aria-label="Choose a board image" onchange="bdImage(this)">${img?'<button type="button" onclick="bdImageClear()">Remove image</button>':''}<small class="muted">Shows as a panel on the board for reference. Photos are shrunk to keep saving fast. Click the image on the board to enlarge it.</small></div></div>`);
+ return html.replace(/(<h[23]>Classroom display<\/h[23]>)/,'$1'+extra+imgFld)}
 
+/* ---------- reference image panel ---------- */
+window.bdImage=inp=>{const f=inp.files&&inp.files[0];if(!f)return;if(!/^image\//.test(f.type)){alert('Choose an image file.');return}
+ const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{let max=1400,q=.82,out='';
+  for(let i=0;i<6;i++){const sc=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<260000)break;max=Math.round(max*.8);q=Math.max(.6,q-.05)}
+  bs().image=out;a2().boardHidden=a2().boardHidden.filter(k=>k!=='image');save();render()};im.onerror=()=>alert('That image could not be read.');im.src=r.result};r.readAsDataURL(f)};
+window.bdImageClear=()=>{delete bs().image;save();render()};
+window.bdZoom=()=>{const s=document.querySelector('.bd-panel.bd-image');if(s)s.classList.toggle('bd-zoom')};
+function placeImage(){const g=document.querySelector('.bd-board .bd-grid');if(!g)return;const old=g.querySelector('.bd-image');if(old)old.remove();g.style.removeProperty('grid-template-areas');g.style.removeProperty('grid-template-columns');g.style.removeProperty('grid-template-rows');
+ const src=bs().image;if(!src||a2().boardHidden.includes('image'))return;
+ const cs=getComputedStyle(g);const rows=(cs.gridTemplateAreas.match(/"[^"]*"/g)||[]).map(x=>x.slice(1,-1).trim().split(/\s+/));if(!rows.length)return;
+ const sec=document.createElement('section');sec.className='bd-panel bd-image';sec.style.gridArea='image';
+ const h=document.createElement('h2');h.textContent=lbl('image')||'Reference image';const im=document.createElement('img');im.src=src;im.alt=h.textContent;im.onclick=bdZoom;sec.append(h,im);
+ const cols0=cs.gridTemplateColumns;
+ const wide=window.matchMedia('(min-width:900px)').matches;
+ if(wide){const n=rows.length;g.style.setProperty('grid-template-areas',rows.map(r=>'"'+r.join(' ')+' image"').join(' '),'important');const px=cols0.split(' ').map(parseFloat);const tot=px.reduce((a,b)=>a+b,0)||1;g.style.setProperty('grid-template-columns',px.map(v=>'minmax(0,'+(v/tot).toFixed(3)+'fr)').join(' ')+' minmax(0,.6fr)','important')}
+ else{g.style.setProperty('grid-template-areas',rows.map(r=>'"'+r.join(' ')+'"').join(' ')+' "'+rows[0].map(()=>'image').join(' ')+'"','important')}
+ g.append(sec)}
+window.addEventListener('resize',()=>{clearTimeout(placeImage.t);placeImage.t=setTimeout(placeImage,150)});
 /* ---------- edit the board in place ---------- */
 function b0btn(){return `<button type="button" class="bd-editbtn ${BD.edit?'on':''}" onclick="bdEdit()">${BD.edit?'Done editing':'Edit board'}</button>${BD.edit?'<button type="button" onclick="bdPresetSave()">Save as preset</button>':''}`}
 window.bdEdit=()=>{BD.edit=!BD.edit;render();if(typeof stTimerDraw==='function')stTimerDraw()};
@@ -2065,7 +2093,7 @@ const setF=(k,o)=>{if(!k)return;const f=(bs().fmt??={})[k]??={};Object.assign(f,
 window.bdSize=d=>{const k=BD.focus;if(!k)return;let i=SIZES.indexOf(fmtOf(k).size??1);if(i<0)i=3;setF(k,{size:SIZES[Math.max(0,Math.min(SIZES.length-1,i+d))]})};
 window.bdCols=n=>setF(BD.focus,{cols:n});window.bdAlign=a=>setF(BD.focus,{align:a});
 function decorateBoard(){if(!document.body.classList.contains('board')||!document.querySelector('.bd-panel'))return;
- const board=studio().board,rich=board.rich||{};
+ const board=studio().board,rich=board.rich||{};placeImage();
  for(const [k,def,fallback,field] of PANELS){const sec=document.querySelector('.bd-panel.bd-'+k);if(!sec)continue;paintFmt(k);const p=sec.querySelector('.st-board-text');if(p&&field&&rich[field]&&!bs().linked)p.innerHTML=clean((()=>{const d=document.createElement('div');d.innerHTML=rich[field];return d})())}
  if(!BD.edit)return;
  const mode=(()=>{const t=document.createElement('div');t.contentEditable='plaintext-only';return t.contentEditable==='plaintext-only'?'plaintext-only':'true'})();
@@ -2097,7 +2125,7 @@ const st=document.createElement('style');st.textContent=`
 .bd-show{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}.bd-extra{padding:10px 0 4px;border-bottom:1px solid var(--line);margin-bottom:16px}
 .bd-tools{display:flex;flex-wrap:wrap;gap:8px}
 .bd-board .bd-tools button.on,.bd-board .bd-row button.on{background:var(--ba);color:var(--bp)}
-.bd-board{position:relative}
+.bd-board{position:relative}.bd-board .bd-image{display:flex;flex-direction:column;min-height:0;overflow:hidden}.bd-board .bd-image img{flex:1;min-height:0;width:100%;object-fit:contain;border-radius:10px;cursor:zoom-in;background:#fff}.bd-board .bd-image.bd-zoom{position:fixed;inset:3vh 3vw;z-index:90;box-shadow:0 0 0 100vmax rgba(0,0,0,.7)}.bd-board .bd-image.bd-zoom img{cursor:zoom-out}.bd-imgrow{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.bd-thumb{width:120px;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 .bd-overlay{position:fixed;inset:0;z-index:50;background:var(--bb);color:var(--bt);padding:clamp(16px,3vw,48px);overflow:auto;display:flex;flex-direction:column;gap:18px}
 .bd-ohead{display:flex;justify-content:space-between;align-items:center}.bd-ohead h2{color:var(--ba);margin:0;font-size:clamp(20px,2.4vw,40px)}
 .bd-obody,.bd-page{display:grid;gap:18px;justify-items:center;text-align:center}
@@ -2860,7 +2888,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.2.2',SCHEMA=3;
+const APP_VERSION='3.4.0',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
