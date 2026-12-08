@@ -2892,7 +2892,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.6.6',SCHEMA=3;
+const APP_VERSION='3.6.7',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
@@ -3525,6 +3525,52 @@ const css=document.createElement('style');css.id='mob-css';css.textContent=`
  #app input[type=checkbox],#app input[type=radio]{width:20px;height:20px}
 }
 `;document.head.appendChild(css);
+})();
+
+</script>
+<script id="mod-schooldates">
+/* ATLAS 3 · School date pack: Highbury Primary 2027 year planner.
+   One button on Info & Settings → School calendar adds term dates, student-free days, events and celebrations.
+   Safe to press more than once (entries are matched by date + name). */
+(function(){
+'use strict';
+const Y=2027;
+const iso=d=>{const [a,b]=d.split('/').map(Number);return Y+'-'+String(b).padStart(2,'0')+'-'+String(a).padStart(2,'0')};
+const PACK={
+ label:'Highbury Primary '+Y,
+ terms:[['2027-01-27','2027-04-09'],['2027-04-26','2027-07-02'],['2027-07-19','2027-09-24'],['2027-10-11','2027-12-10']],
+ holidays:[['8/3','Adelaide Cup Day'],['26/3','Good Friday'],['29/3','Easter Monday'],['14/6',"King's Birthday"],
+  ['22/2','Student Free Day'],['24/5','Student Free Day'],['16/8','Student Free Day'],['8/11','Student Free Day'],['10/9','School and OSHC closure']],
+ events:[
+  ['27/1','School begins (Term 1)'],['8/2','Open Night and Governing Council AGM (week of 8 Feb, date to confirm)'],['12/2','Student Parliament Summit at GGHS'],
+  ['18/2','School Tour'],['19/2','Year 6 Beyond Limits incursion'],['25/2','Possible FOM combined rehearsal'],
+  ['2/3','Internal staff PD'],['3/3','Internal staff PD'],['4/3','Possible FOM combined rehearsal'],
+  ['10/3','NAPLAN window opens'],['22/3','NAPLAN window closes'],['23/3','School Tour'],['25/3','Early dismissal 2pm'],['2/4','Colour Run'],['9/4','Early dismissal 2pm'],
+  ['5/5',"Mother's Day stall"],['18/5','School Tour'],['1/6','Internal staff PD'],['2/6','Internal staff PD'],
+  ['7/6','R-5 swimming at Arc (week of 7 Jun)'],['15/6','R-5 swimming at Arc (week of 14 Jun)'],['17/6','School Tour'],['2/7','Early dismissal 2pm'],
+  ['12/8','School Tour'],['24/8','Internal staff PD'],['25/8','Internal staff PD'],["1/9","Father's Day stall"],['7/9','School Tour'],['9/9','Sports Day'],
+  ['15/9','FOM concert (TBC, 15 to 24 Sep)'],['24/9','Early dismissal 2pm'],
+  ['13/10','Aquatics (Year 6)'],['18/10','Internal staff PD'],['19/10','Internal staff PD'],['26/10','School Tour'],
+  ['1/12','School Concert'],['3/12','Concert backup'],['6/12','Music Showcase Concert (TBC)'],['8/12','Year 6 Graduation at school'],['10/12','Early dismissal 2pm']],
+ fun:[['15/3','Harmony Week (15 to 19 Mar)'],['17/5','Volunteer Week (17 to 21 May)'],['16/8','Bullying No Way Week (16 to 20 Aug)'],['16/8','SSO Week (16 to 20 Aug)'],
+  ['16/8','Science Week (16 to 20 Aug)'],['23/8','Book Week (23 to 27 Aug)'],['11/11','Remembrance Day']]};
+const key=(d,n)=>d+'|'+String(n).trim().toLowerCase();
+function plan(){const out={terms:false,holidays:[],events:[],fun:[]};
+ const other=S.terms.some(t=>t&&((t[0]&&t[0].slice(0,4)!=='2027')||(t[1]&&t[1].slice(0,4)!=='2027')));
+ out.terms=!other&&PACK.terms.some((t,i)=>!S.terms[i]||S.terms[i][0]!==t[0]||S.terms[i][1]!==t[1]);
+ const hd=new Set(S.holidays.map(x=>x.date));
+ PACK.holidays.forEach(([d,n])=>{const x=iso(d);if(!hd.has(x))out.holidays.push({date:x,name:n})});
+ ['events','fun'].forEach(l=>{const have=new Set((S[l]||[]).map(x=>key(x.date,x.name)));PACK[l].forEach(([d,n])=>{const x=iso(d);if(!have.has(key(x,n)))out[l].push({date:x,name:n})})});
+ return out}
+const total=p=>p.holidays.length+p.events.length+p.fun.length;
+window.sdAdd=function(){const p=plan();let n=total(p);
+ if(p.terms)S.terms=PACK.terms.map(t=>t.slice());
+ p.holidays.forEach(x=>S.holidays.push({id:uid(),...x}));p.events.forEach(x=>S.events.push({id:uid(),...x}));p.fun.forEach(x=>S.fun.push({id:uid(),...x}));
+ S.holidays.sort((a,b)=>a.date<b.date?-1:1);S.events.sort((a,b)=>a.date<b.date?-1:1);S.fun.sort((a,b)=>a.date<b.date?-1:1);
+ save();window.__sdMsg=n?`Added ${n} dates${p.terms?' and set the term dates':''}.`:(p.terms?'Term dates updated.':'Already up to date.');render()};
+function card(){const p=plan(),n=total(p),done=!n&&!p.terms;
+ return `<div class="card section" id="sdPack"><div class="row between"><div><h2>${PACK.label} calendar</h2><p class="muted">From the school year planner: term dates, student-free days, school events and celebrations. Anything already in your lists is skipped.</p></div><button type="button" class="${done?'':'primary'}" onclick="sdAdd()">${done?'Added':'Add these dates'}</button></div><p class="muted" style="margin:6px 0 0">${window.__sdMsg?window.__sdMsg:(done?'Everything from the planner is already in your calendar.':`${n} dates to add${p.terms?', plus term dates':''}.`)}</p></div>`}
+const _r=render;render=function(){_r();try{if(page==='Info & Settings'&&settings==='School calendar'){const app=document.getElementById('app');if(app&&!document.getElementById('sdPack')){const first=app.querySelector('.card');const t=document.createElement('div');t.innerHTML=card();(first||app.lastChild).before(t.firstChild)}}}catch(x){console.warn('schooldates',x)}};
 })();
 
 </script>
