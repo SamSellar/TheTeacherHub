@@ -2892,7 +2892,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.7.3',SCHEMA=3;
+const APP_VERSION='3.7.4',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
@@ -3595,6 +3595,10 @@ const css=document.createElement('style');css.textContent=`
 .mn-tabs button{border:0;background:transparent;color:var(--ink,#222);padding:7px 14px;border-radius:9px;font:inherit;font-size:13px;cursor:pointer}
 .mn-tabs button.on{background:var(--accent,#3a7);color:#fff;font-weight:600}
 aside:not(.shell-open):not(:has(:focus-visible)):not(:has(#mnSearch input:focus)) :is(#mnSearch,#mnRes){display:none!important}
+input[type=color]{-webkit-appearance:none;appearance:none;width:64px!important;height:38px!important;min-width:64px;padding:4px!important;border:1px solid var(--line,#ccc)!important;border-radius:10px!important;background:var(--panel,#fff)!important;cursor:pointer;display:inline-block}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:6px}
+input[type=color]::-moz-color-swatch{border:0;border-radius:6px}
 @media(max-width:700px){.mn-tabs{flex-wrap:nowrap;overflow-x:auto;width:auto}.mn-tabs button{white-space:nowrap}}
 `;document.head.appendChild(css);
 let ORIG={},LAST='';
