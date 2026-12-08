@@ -1086,7 +1086,7 @@ setInterval(()=>{if($('stBoardClock'))$('stBoardClock').textContent=new Date().t
 
 (()=>{const groups=[
 ['Home',[['Daily dashboard','Dashboard'],['Classroom board mode','Dashboard','board'],['Board studio','Studio','Board studio']]],
-['Planner',[['Day planner','Daily Classroom','day'],['Weekly planner','Daily Classroom','week'],['Monthly planner','Daily Classroom','month'],['Lesson templates','Studio','Lesson templates'],['Manage subjects & timetable','Daily Classroom','subjects'],['Relief teacher plans','Daily Classroom','week'],['Weekly reflection','Teacher Organisation','Weekly reflection'],['To-do & deadlines','Teacher Organisation','To-do & deadlines'],['Quick notes','Teacher Organisation','Quick notes']]],
+['Planner',[['Day planner','Daily Classroom','day'],['Weekly planner','Daily Classroom','week'],['Monthly planner','Daily Classroom','month'],['School planner','Studio','School planner'],['Lesson templates','Studio','Lesson templates'],['Manage subjects & timetable','Daily Classroom','subjects'],['Relief teacher plans','Daily Classroom','week'],['Weekly reflection','Teacher Organisation','Weekly reflection'],['To-do & deadlines','Teacher Organisation','To-do & deadlines'],['Quick notes','Teacher Organisation','Quick notes']]],
 ['Curriculum',[['Four-Term Scope & Sequence','Curriculum & Planning','Scope & Sequence'],['Official ACARA V9','Curriculum & Planning','Official curriculum'],['Year overview','Curriculum & Planning','Year overview'],['Term overview','Curriculum & Planning','Term overview'],['Unit planning','Curriculum & Planning','English']]],
 ['Students',[['Whole-class overview','Student Information','Whole class'],['Individual profiles','Student Information','Individual profiles'],['Student progress dashboard','Studio','Student progress dashboard'],['Saved learning groups','Studio','Saved learning groups'],['Interview planner','Studio','Interview planner'],['Student progress (classic)','Assessment Dashboard','Student progress'],['Learning groups','Classroom Management','Group generator'],['Seating arrangements','Classroom Management','Seating planner']]],
 ['Assessment',[['Assessment centre','Studio','Assessment centre'],['Rubric builder','Studio','Rubric builder'],['Assessment dashboard','Assessment Dashboard','Overview'],['Assignment comparison','Assessment Dashboard','Assignment comparison'],['Missing assessments','Assessment Dashboard','Missing assessments'],['DIBELS ORF & MAZE','Literacy','DIBELS ORF & MAZE'],['Reading assessments','Literacy','Reading assessments'],['Spelling assessments','Literacy','Spelling assessments'],['Numeracy assessments','Numeracy','Diagnostic assessments'],['Interventions','Literacy','Interventions']]],
@@ -2892,7 +2892,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.6.7',SCHEMA=3;
+const APP_VERSION='3.6.9',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
@@ -3563,14 +3563,105 @@ function plan(){const out={terms:false,holidays:[],events:[],fun:[]};
  ['events','fun'].forEach(l=>{const have=new Set((S[l]||[]).map(x=>key(x.date,x.name)));PACK[l].forEach(([d,n])=>{const x=iso(d);if(!have.has(key(x,n)))out[l].push({date:x,name:n})})});
  return out}
 const total=p=>p.holidays.length+p.events.length+p.fun.length;
-window.sdAdd=function(){const p=plan();let n=total(p);
+function apply(){const p=plan();let n=total(p);
  if(p.terms)S.terms=PACK.terms.map(t=>t.slice());
  p.holidays.forEach(x=>S.holidays.push({id:uid(),...x}));p.events.forEach(x=>S.events.push({id:uid(),...x}));p.fun.forEach(x=>S.fun.push({id:uid(),...x}));
  S.holidays.sort((a,b)=>a.date<b.date?-1:1);S.events.sort((a,b)=>a.date<b.date?-1:1);S.fun.sort((a,b)=>a.date<b.date?-1:1);
- save();window.__sdMsg=n?`Added ${n} dates${p.terms?' and set the term dates':''}.`:(p.terms?'Term dates updated.':'Already up to date.');render()};
+ S.sdDone=Array.from(new Set([...(S.sdDone||[]),'highbury2027']));save();return {n,terms:p.terms}}
+window.sdAdd=function(){const r=apply();window.__sdMsg=r.n?`Added ${r.n} dates${r.terms?' and set the term dates':''}.`:(r.terms?'Term dates updated.':'Already up to date.');render()};
+/* first sign-in after this release: add the planner dates once, automatically. Later deletions stick. */
+let tries=0;const wait=setInterval(()=>{tries++;if(tries>90){clearInterval(wait);return}
+ if(!window.hubAccount||!document.body.classList.contains('cloudReady'))return;clearInterval(wait);
+ try{if((S.sdDone||[]).includes('highbury2027'))return;const r=apply();if(r.n||r.terms){window.__sdMsg=`Added ${r.n} dates from the 2027 planner.`;render()}}catch(x){console.warn('schooldates auto',x)}},1000);
 function card(){const p=plan(),n=total(p),done=!n&&!p.terms;
  return `<div class="card section" id="sdPack"><div class="row between"><div><h2>${PACK.label} calendar</h2><p class="muted">From the school year planner: term dates, student-free days, school events and celebrations. Anything already in your lists is skipped.</p></div><button type="button" class="${done?'':'primary'}" onclick="sdAdd()">${done?'Added':'Add these dates'}</button></div><p class="muted" style="margin:6px 0 0">${window.__sdMsg?window.__sdMsg:(done?'Everything from the planner is already in your calendar.':`${n} dates to add${p.terms?', plus term dates':''}.`)}</p></div>`}
 const _r=render;render=function(){_r();try{if(page==='Info & Settings'&&settings==='School calendar'){const app=document.getElementById('app');if(app&&!document.getElementById('sdPack')){const first=app.querySelector('.card');const t=document.createElement('div');t.innerHTML=card();(first||app.lastChild).before(t.firstChild)}}}catch(x){console.warn('schooldates',x)}};
+})();
+
+</script>
+<script id="mod-schoolplanner">
+/* ATLAS 3 · School planner: whole-school dates in week / term / year views.
+   Reads terms, public holidays & pupil-free days, school events, special days and dated reminders. */
+(function(){
+'use strict';
+const COL={exc:['Excursions','#b8561f'],free:['Student free days','#2e7d32'],pub:['Public holidays','#1f6fc4'],cel:['Celebrations','#6a3fb5'],drill:['Drills','#c62828'],gen:['School events','']};
+let view='week',anchor=null,termI=null;const hide=new Set();
+const D=ds=>dateObj(ds),I=d=>dateISO(d);
+const add=(ds,n)=>{const d=D(ds);d.setDate(d.getDate()+n);return I(d)};
+const mon=ds=>{const d=D(ds);d.setDate(d.getDate()-((d.getDay()+6)%7));return I(d)};
+const dm=ds=>{const d=D(ds);return d.getDate()+'/'+(d.getMonth()+1)};
+const long=ds=>D(ds).toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+const cfg=()=>(S.terms||[]).filter(t=>t&&t[0]&&t[1]);
+function index(){const m={};const put=(ds,t,c)=>{if(!ds)return;(m[ds]=m[ds]||[]).push({t,c})};
+ (S.holidays||[]).forEach(x=>put(x.date,x.name,/student free|pupil.free|closure|pd day/i.test(x.name)?'free':'pub'));
+ (S.events||[]).forEach(x=>put(x.date,x.name,/drill|lockdown|evacuat/i.test(x.name)?'drill':/tour|swim|aquatic|incursion|excursion|summit|camp|\bvisit\b/i.test(x.name)?'exc':'gen'));
+ (S.fun||[]).forEach(x=>put(x.date,x.name,'cel'));
+ (S.reminders||[]).forEach(x=>put(x.date,x.name,/drill|lockdown|evacuat/i.test(x.name)?'drill':'gen'));
+ return m}
+const chip=(x)=>{if(hide.has(x.c))return '';const c=COL[x.c][1];return `<div class="sp-chip${c?'':' sp-gen'}" ${c?`style="--c:${c}"`:''}>${e(x.t)}</div>`};
+function start(){const t=cfg();const today=I(new Date());if(!anchor)anchor=mon(schoolDay(new Date()).kind==='Calendar not configured'&&t.length?t[0][0]:today);if(termI===null){const n=t.findIndex(([a,b])=>today>=a&&today<=b);termI=n>=0?n:0}}
+function weekLabel(ds){let i={};for(let k=0;k<5&&!i.term;k++)i=schoolDay(D(add(ds,k)));return i.term?`Term ${i.term} · Week ${i.week}`:(cfg().length?'School holidays':'Terms not set')}
+function head(){const tabs=[['week','Weekly'],['term','Termly'],['year','Yearly']].map(([k,l])=>`<button type="button" class="sp-tab${view===k?' on':''}" onclick="spSet('view','${k}')">${l}</button>`).join('');
+ const leg=Object.entries(COL).map(([k,[n,c]])=>`<button type="button" class="sp-leg${hide.has(k)?' off':''}" ${c?`style="--c:${c}"`:''} onclick="spSet('hide','${k}')"><i></i>${n}</button>`).join('');
+ return `<div class="sp-top"><div class="sp-tabs">${tabs}</div><div class="sp-legend">${leg}</div></div>`}
+function weekView(){const m=index(),days=[0,1,2,3,4].map(i=>add(anchor,i)),today=I(new Date());
+ const nav=`<div class="sp-nav"><button type="button" onclick="spMove(-7)" aria-label="Previous week">‹</button><b>${e(long(days[0]))} to ${e(long(days[4]))}</b><span class="muted">${e(weekLabel(days[0]))}</span><button type="button" onclick="spMove(7)" aria-label="Next week">›</button><button type="button" onclick="spToday()">This week</button></div>`;
+ const cols=days.map(ds=>{const k=schoolDay(D(ds)).kind,off=k!=='School day',its=(m[ds]||[]),ls=off?[]:(()=>{try{return plRows(ds).filter(l=>!/^(recess|lunch|break)$/i.test(l.subject||''))}catch(x){return[]}})();
+  return `<section class="sp-day${ds===today?' today':''}${off?' off':''}"><header><b>${e(D(ds).toLocaleDateString('en-AU',{weekday:'long'}))}</b><span>${e(dm(ds))}</span></header>${off&&k!=='Calendar not configured'?`<div class="sp-kind">${e(k)}</div>`:''}${its.map(chip).join('')}${ls.length?`<div class="sp-less">${ls.map(l=>`<div style="border-left:3px solid ${plColour(l.subject)}"><small>${e(l.start)}</small> ${e(l.name||l.subject)}</div>`).join('')}</div>`:''}${!its.length&&!ls.length&&!off?'<div class="sp-none">Nothing planned</div>':''}</section>`}).join('');
+ return nav+`<div class="sp-week">${cols}</div>`}
+function weeksOf(t){const out=[];let w=mon(t[0]);const end=t[1];while(w<=end){out.push(w);w=add(w,7)}return out}
+function entriesFor(w,m){const out=[];for(let i=0;i<7;i++){const ds=add(w,i);(m[ds]||[]).forEach(x=>{if(!hide.has(x.c))out.push({ds,...x})})}return out}
+function termView(){const t=cfg();if(!t.length)return empty();const m=index(),T=t[Math.min(termI,t.length-1)];
+ const tabs=t.map((_,i)=>`<button type="button" class="sp-tab${i===termI?' on':''}" onclick="spSet('term',${i})">Term ${i+1}</button>`).join('');
+ const rows=weeksOf(T).map((w,i)=>{const its=entriesFor(w,m);return `<div class="sp-row"><div class="sp-wk"><b>Week ${i+1}</b><span>${e(dm(w))} to ${e(dm(add(w,4)))}</span></div><div class="sp-ent">${its.length?its.map(x=>`<div class="sp-line"><small>${e(dm(x.ds))}</small>${chip(x)}</div>`).join(''):'<span class="sp-none">No dates</span>'}</div></div>`}).join('');
+ return `<div class="sp-tabs sp-sub">${tabs}</div><div class="sp-term">${rows}</div>`}
+function yearView(){const t=cfg();if(!t.length)return empty();const m=index();
+ return t.map((T,ti)=>{const ws=weeksOf(T);return `<section class="sp-yterm"><h3>Term ${ti+1}<small>${e(dm(T[0]))} to ${e(dm(T[1]))}</small></h3><div class="sp-ygrid" style="grid-template-columns:repeat(${ws.length},minmax(150px,1fr))">${ws.map((w,i)=>`<div class="sp-ycell"><div class="sp-yh"><b>Week ${i+1}</b><span>${e(dm(w))}-${e(dm(add(w,4)))}</span></div>${entriesFor(w,m).map(x=>`<div class="sp-chip${COL[x.c][1]?'':' sp-gen'}" ${COL[x.c][1]?`style="--c:${COL[x.c][1]}"`:''}><small>${e(dm(x.ds))}</small> ${e(x.t)}</div>`).join('')}</div>`).join('')}</div></section>`}).join('')}
+const empty=()=>`<div class="card"><p>Set your term dates first.</p><button type="button" class="primary" onclick="stGo('School calendar')">Open School calendar</button></div>`;
+window.spSet=(k,v)=>{if(k==='view')view=v;else if(k==='term')termI=v;else if(k==='hide'){hide.has(v)?hide.delete(v):hide.add(v)}render()};
+window.spMove=n=>{start();anchor=add(anchor,n);render()};
+window.spToday=()=>{anchor=mon(I(new Date()));render()};
+stPages['School planner']=()=>{start();return head()+`<div class="sp-body">${view==='week'?weekView():view==='term'?termView():yearView()}</div><p class="muted sp-foot">Dates come from Info &amp; Settings → School calendar, Events and Fun days. <a href="#" onclick="event.preventDefault();settings='School calendar';go('Info & Settings')">Edit dates</a></p>`};
+const css=document.createElement('style');css.textContent=`
+.sp-top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px}
+.sp-tabs{display:inline-flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px}
+.sp-tabs.sp-sub{margin:0 0 12px}
+.sp-tab{border:0!important;background:transparent!important;border-radius:9px!important;padding:7px 16px!important;font-weight:600;color:var(--muted)!important}
+.sp-tab.on{background:var(--panel)!important;color:var(--ink)!important;box-shadow:0 0 0 1px var(--line)}
+.sp-legend{display:flex;gap:6px;flex-wrap:wrap}
+.sp-leg{display:inline-flex;align-items:center;gap:6px;font-size:13px!important;padding:5px 10px!important;border-radius:99px!important;border:1px solid var(--line)!important;background:var(--panel)!important;color:var(--ink)!important}
+.sp-leg i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--muted))}
+.sp-leg.off{opacity:.45}
+.sp-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.sp-nav b{font-size:17px}
+.sp-week{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.sp-day{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.sp-day.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.sp-day.off{background:var(--soft)}
+.sp-day>header{display:flex;justify-content:space-between;margin-bottom:8px;color:var(--ink)}
+.sp-day>header span{color:var(--muted)}
+.sp-kind{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 6px}
+.sp-chip{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 11%,var(--panel));color:var(--ink);border-radius:8px;padding:5px 8px;margin:0 0 6px;font-size:14px;line-height:1.3}
+.sp-chip.sp-gen{--c:var(--muted)}
+.sp-chip small{opacity:.7;margin-right:4px}
+.sp-less{margin-top:8px;display:grid;gap:4px;font-size:13px}
+.sp-less div{padding:2px 8px;background:var(--bg);border-radius:6px}
+.sp-less small{color:var(--muted);margin-right:4px}
+.sp-none{color:var(--muted);font-size:13px}
+.sp-term{display:grid;gap:8px}
+.sp-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;align-items:start}
+.sp-wk{display:flex;flex-direction:column}.sp-wk span{color:var(--muted);font-size:13px}
+.sp-line{display:flex;gap:8px;align-items:baseline}.sp-line small{color:var(--muted);min-width:38px}.sp-line .sp-chip{flex:1}
+.sp-yterm{margin:0 0 16px}
+.sp-yterm h3{margin:0 0 8px;display:flex;gap:10px;align-items:baseline}.sp-yterm h3 small{color:var(--muted);font-weight:400}
+.sp-ygrid{display:grid;gap:6px;overflow-x:auto;padding-bottom:6px}
+.sp-ycell{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:90px}
+.sp-yh{display:flex;flex-direction:column;background:var(--soft);margin:-8px -8px 8px;padding:6px 8px;border-radius:10px 10px 0 0}
+.sp-yh span{font-size:12px;color:var(--muted)}
+.sp-ycell .sp-chip{font-size:12.5px;padding:4px 6px}
+.sp-foot{margin-top:12px}
+@media(max-width:760px){.sp-row{grid-template-columns:1fr}.sp-tab{padding:7px 12px!important}}
+`;document.head.appendChild(css);
 })();
 
 </script>
