@@ -2892,7 +2892,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.7.4',SCHEMA=3;
+const APP_VERSION='3.9.2',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
@@ -3636,6 +3636,9 @@ function build(){
   const bar=document.createElement('div');bar.className='mn-tabs';bar.setAttribute('role','tablist');
   curItem.tabs.forEach(([t,l])=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(l===sel)b.classList.add('on');b.onclick=()=>open(ORIG[l]);bar.appendChild(b)});
   app.insertBefore(bar,app.firstChild);
+  const AL={'events':'school events','data & backup':'backup','grades':'gradebooks','reports':'semester reports','official curriculum':'acara v9','scope & sequence':'scope & sequence','seating planner':'seating','group generator':'learning groups','overview':'dashboard','assessment':'centre'};
+  const mine=new Set();curItem.tabs.forEach(([t,l])=>{mine.add(t.toLowerCase());mine.add(l.toLowerCase())});
+  app.querySelectorAll(':scope>.tabs,:scope>.st-toolbar').forEach(row=>{const bs=[...row.querySelectorAll(':scope>button')];let hid=0;bs.forEach(b=>{const k=b.textContent.trim().toLowerCase();if(mine.has(k)||mine.has(AL[k]||'\u0000')){b.style.display='none';hid++}});if(bs.length&&hid===bs.length)row.style.display='none'});
  }
  ensureSearch();
 }
@@ -3954,6 +3957,229 @@ body.hub3 .hero-clock{background:var(--panel);border:1px solid var(--line);borde
 `;document.head.appendChild(css);
 
 const _r=render;render=function(){_r();try{if(on())mount()}catch(x){console.warn('dash',x)}};
+})();
+
+</script>
+<script id="mod-aurora">
+/* ATLAS 3 · Aurora themes: frosted glass, soft glowing colour behind the page, floating rounded sidebar.
+   Pure presentation. Six colourways. Uses the normal theme variables, so every page follows the chosen colourway. */
+(function(){
+'use strict';
+// name, description, bg, panel, ink, muted, accent, line, soft, rail, railText, trim, glow1, glow2, glow3, mode
+const A=[
+['Aurora Violet','Deep violet glass with a pink glow','#170f33','#2a2050','#f6f1ff','#bcb0dc','#c792ff','#4b3e80','#382c66','#1c1242','#f6f1ff','#ff9ad5','#7b3fe4','#ff7ab8','#3b2a8c','d'],
+['Aurora Rose','Wine and rose glass with a peach glow','#2a1020','#43203a','#fff1f5','#e0b6c6','#ff8fb1','#6b3558','#55294a','#2f1226','#fff1f5','#ffc2a0','#d6336c','#ff9a8b','#7a1f4d','d'],
+['Aurora Ocean','Deep sea glass with a cyan glow','#08202e','#12394d','#eaf9ff','#9ec7d8','#5ad1ff','#256180','#1a4a63','#0a2636','#eaf9ff','#9be7ff','#0aa5c9','#5b7cff','#0d4a73','d'],
+['Aurora Forest','Evergreen glass with a lime glow','#0d2318','#18402b','#effaf2','#a4cbb0','#8be0a4','#2f6a49','#235539','#0f2b1d','#effaf2','#d6f27a','#2fa36b','#c6e86a','#145a3c','d'],
+['Aurora Ember','Warm brown glass with an amber glow','#2b1408','#4a2713','#fff4e8','#e0c0a0','#ffb35c','#7a4a28','#613a1f','#321809','#fff4e8','#ffd98a','#ff7a3d','#ffcf5c','#a3341f','d'],
+['Aurora Mist','Bright frosted glass in lilac and pink, for sunny rooms','#efe8fb','#ffffff','#2c2550','#6f6a93','#7c5ce0','#d9cdf3','#ece5fb','#3a2f7a','#f7f3ff','#ff9ad5','#a98bff','#ffb3d6','#8fd3ff','l']];
+A.forEach((t,i)=>{if(typeof hubThemes!=='undefined'&&!hubThemes.some(x=>x[0]===t[0]))hubThemes.splice(3+i,0,t.slice(0,12))});
+let c='';
+for(const t of A){const dark=t[15]==='d';c+=`body[data-theme="${t[0]}"]{--bg:${t[2]};--panel:${t[3]};--ink:${t[4]};--muted:${t[5]};--accent:${t[6]};--line:${t[7]};--soft:${t[8]};--rail:${t[9]};--railText:${t[10]};--trim:${t[11]};--au1:${t[12]};--au2:${t[13]};--au3:${t[14]};--onAcc:${dark?'#1a1033':'#ffffff'};--glass:${dark?'rgba(255,255,255,.07)':'rgba(255,255,255,.62)'};--glass2:${dark?'rgba(255,255,255,.12)':'rgba(255,255,255,.85)'};--edge:${dark?'rgba(255,255,255,.17)':'rgba(255,255,255,.9)'};--shade:${dark?'rgba(5,2,20,.45)':'rgba(70,50,140,.16)'};color-scheme:${dark?'dark':'light'}}\n`}
+const sel='html body.hub3.hub3.hub3[data-theme^="Aurora"]';
+c+=`
+${sel}{background:var(--bg)}
+${sel}{--o1x:6%;--o1y:18%;--o2x:82%;--o2y:4%;--o3x:60%;--p1:60%;--p2:55%;--p3:80%}
+${sel}[data-tod=morning]{--o2x:88%;--o2y:-4%;--o1x:12%;--p2:78%;--p3:40%;--p1:50%}
+${sel}[data-tod=afternoon]{--o1x:46%;--o1y:-6%;--p1:72%;--p2:58%;--p3:62%}
+${sel}[data-tod=night]{--p1:34%;--p2:30%;--p3:78%;--o1x:20%;--o1y:30%}
+${sel} main{background:radial-gradient(60% 50% at var(--o2x) var(--o2y),color-mix(in srgb,var(--au2) var(--p2),transparent),transparent 70%),radial-gradient(55% 55% at var(--o1x) var(--o1y),color-mix(in srgb,var(--au1) var(--p1),transparent),transparent 72%),radial-gradient(70% 60% at var(--o3x) 105%,color-mix(in srgb,var(--au3) var(--p3),transparent),transparent 70%),var(--bg);background-attachment:fixed}
+${sel}[data-aubg=waves] main{background:linear-gradient(115deg,color-mix(in srgb,var(--au1) 55%,transparent) 0,transparent 38%),linear-gradient(245deg,color-mix(in srgb,var(--au2) 50%,transparent) 0,transparent 42%),repeating-linear-gradient(160deg,rgba(255,255,255,.045) 0 2px,transparent 2px 42px),linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--au3) 60%,var(--bg)));background-attachment:fixed}
+${sel}[data-aubg=bokeh] main{background:radial-gradient(180px 180px at 12% 22%,color-mix(in srgb,var(--au2) 55%,transparent),transparent 70%),radial-gradient(260px 260px at 78% 14%,color-mix(in srgb,var(--au1) 60%,transparent),transparent 70%),radial-gradient(140px 140px at 55% 40%,color-mix(in srgb,var(--au3) 70%,transparent),transparent 70%),radial-gradient(320px 320px at 90% 70%,color-mix(in srgb,var(--au2) 40%,transparent),transparent 70%),radial-gradient(220px 220px at 20% 82%,color-mix(in srgb,var(--au1) 45%,transparent),transparent 70%),radial-gradient(120px 120px at 42% 78%,color-mix(in srgb,var(--accent) 35%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+${sel}[data-aubg=ribbons] main{background:conic-gradient(from 210deg at 75% 115%,color-mix(in srgb,var(--au1) 70%,transparent),color-mix(in srgb,var(--au2) 65%,transparent),color-mix(in srgb,var(--au3) 80%,transparent),color-mix(in srgb,var(--au1) 70%,transparent)),var(--bg);background-attachment:fixed}
+${sel}[data-aubg=plain] main{background:radial-gradient(70% 40% at 50% -10%,color-mix(in srgb,var(--au1) 40%,transparent),transparent 70%),var(--bg)}
+${sel} #app::before{display:none}
+${sel} h1,${sel} h2,${sel} h3,${sel} .muted,${sel} small{color:inherit}
+${sel} .muted,${sel} small{color:var(--muted)}
+${sel} #app{color:var(--ink)}
+/* glass surfaces */
+${sel}:not(.au-lite) .card,${sel}:not(.au-lite) .dx-card,${sel}:not(.au-lite) .notice,${sel}:not(.au-lite) dialog,${sel}:not(.au-lite) .pl-day,${sel}:not(.au-lite) .sp-table,${sel}:not(.au-lite) .pu-editor .card{-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%)}
+${sel} .card,${sel} .dx-card,${sel} .notice,${sel} .pl-day,${sel} .pl-col,${sel} .sp-table,${sel} details.tb-area,${sel} .a2-card{background:var(--glass)!important;border:1px solid var(--edge)!important;border-radius:22px!important;box-shadow:0 10px 36px var(--shade),inset 0 1px 0 var(--edge)}
+${sel}.au-lite .card,${sel}.au-lite .dx-card:not(.dx-plan),${sel}.au-lite .notice{background:color-mix(in srgb,var(--panel) 92%,transparent)!important}
+${sel} .notice,${sel} .notice *,${sel} .section b{color:var(--ink)!important}
+${sel} dialog{background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:22px;box-shadow:0 24px 80px rgba(0,0,0,.5)}
+${sel} dialog::backdrop{background:rgba(10,5,30,.55);backdrop-filter:blur(4px)}
+${sel} table{color:var(--ink)}
+${sel} th{color:var(--muted)}
+${sel} td,${sel} th{border-color:var(--line)!important}
+${sel} tr:hover td{background:var(--glass)}
+/* controls */
+${sel} input,${sel} select,${sel} textarea{background:var(--glass)!important;color:var(--ink)!important;border:1px solid var(--edge)!important;border-radius:12px!important}
+${sel} input::placeholder,${sel} textarea::placeholder{color:var(--muted)}
+${sel} input[type=checkbox],${sel} input[type=radio]{accent-color:var(--accent)}
+${sel} option{background:var(--panel);color:var(--ink)}
+${sel} #app button:not(.primary):not(.dx-pill):not(.mn-tabs button):not([class*=dx-]):not([class*=pl-]):not(.pl-lesson *):not(.theme-option){background:var(--glass)!important;color:var(--ink)!important;border:1px solid var(--edge)!important;border-radius:999px!important}
+${sel} #app button:not(.primary):not([class*=dx-]):not([class*=pl-]):hover{background:var(--glass2)!important}
+${sel} button.primary,${sel} #app .primary{background:linear-gradient(135deg,var(--accent),var(--au2))!important;color:var(--onAcc)!important;border:0!important;border-radius:999px!important;box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 45%,transparent);font-weight:650}
+${sel} a{color:var(--accent)}
+/* floating glass sidebar */
+${sel} aside{background:linear-gradient(180deg,color-mix(in srgb,var(--au1) 38%,var(--rail)),var(--rail) 60%,color-mix(in srgb,var(--au3) 60%,var(--rail)))!important;border:1px solid var(--edge);border-radius:28px!important;margin:12px 0 12px 12px;height:calc(100vh - 24px)!important;box-shadow:0 18px 60px var(--shade),inset 0 1px 0 var(--edge)}
+${sel} .brandmark{background:linear-gradient(135deg,var(--accent),var(--au2))!important;color:var(--onAcc)!important;border-radius:14px}
+${sel} #nav .v11-group>summary{border-radius:999px!important}
+${sel} #nav .v11-group.current>summary,${sel} #nav .v11-group[open].current>summary{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 80%,#fff 0%),var(--au2))!important;color:var(--onAcc)!important;box-shadow:0 6px 22px color-mix(in srgb,var(--accent) 55%,transparent)!important}
+${sel} #nav .v11-menu button{border-radius:999px!important}
+${sel} #nav .v11-menu button.v11-selected{background:var(--glass2)!important;color:var(--railText)!important;box-shadow:inset 0 0 0 1px var(--edge)}
+${sel} #mnSearch input{border-radius:999px!important;background:rgba(255,255,255,.1)!important;color:var(--railText)!important}
+/* tab strip */
+${sel} .mn-tabs{background:var(--glass);border:1px solid var(--edge);border-radius:999px;padding:5px}
+${sel} .mn-tabs button{border-radius:999px!important;color:var(--ink)!important;background:transparent!important;border:0!important}
+${sel} .mn-tabs button.on{background:linear-gradient(135deg,var(--accent),var(--au2))!important;color:var(--onAcc)!important;box-shadow:0 4px 16px color-mix(in srgb,var(--accent) 50%,transparent)}
+/* dashboard */
+${sel} .dx-pill,${sel} .dx-chip,${sel} .dx-wide{background:var(--glass)!important;border:1px solid var(--edge)!important;border-radius:16px!important;color:var(--ink)}
+${sel} .dx-cur .dx-pill{background:color-mix(in srgb,var(--accent) 28%,transparent)!important;border-color:var(--accent)!important}
+${sel} .dx-plan{background:linear-gradient(135deg,var(--accent),var(--au2))!important;border:1px solid var(--edge)!important}
+${sel} .dx-planhd,${sel} .dx-planhd *{color:var(--onAcc)!important}
+${sel} td button,${sel} th button{border-radius:10px!important}
+${sel} .theme-option{background:var(--glass)!important;border:1px solid var(--edge)!important;border-radius:20px!important;color:var(--ink)!important}
+${sel} .theme-option[aria-pressed=true]{outline:2px solid var(--accent)}
+${sel} .dx-planhd button{background:var(--glass2)!important;color:var(--ink)!important;border:1px solid var(--edge)!important;border-radius:999px!important}
+${sel} .dx-planhd button *{color:var(--ink)!important}
+${sel} .dx-today{background:var(--glass2)!important;border-radius:16px}
+${sel} .dx-today,${sel} .dx-today *{color:var(--ink)}
+${sel} .dx-today .dx-tag{color:var(--accent)}
+${sel} .dx-hi{background:var(--glass2);color:var(--accent);border-radius:14px}
+${sel} .dx-live{background:var(--glass2)}
+${sel} #app.dx-on .values{background:var(--glass)!important}
+${sel} .dx-brk .dx-pill{background:transparent!important}
+/* planner lessons keep their subject colours */
+${sel} .pl-lesson{border-radius:14px}
+${sel} .pl-lesson,${sel} .pl-lesson *{text-shadow:none}
+/* slow devices, reduced transparency, and the student board stay solid */
+${sel}.board .card,${sel}.board .dx-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media (prefers-reduced-transparency:reduce){${sel} .card,${sel} .dx-card,${sel} dialog{backdrop-filter:none!important;background:var(--panel)!important}}
+
+
+/* ---- Aurora dashboard hero: week strip, next-up bar, day rings ---- */
+.au-hero{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin:0 0 16px;align-items:stretch}
+.au-left{display:grid;gap:12px;min-width:0}
+.au-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:10px;border-radius:26px}
+.au-d{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 8px;border-radius:999px;border:0;background:transparent;color:var(--ink);cursor:pointer;font:inherit;min-width:0}
+.au-d small{font-size:11px;opacity:.7;letter-spacing:.02em}
+.au-d b{font-size:17px;font-weight:650}
+.au-d i{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:0}
+.au-d.has i{opacity:.9}
+.au-d.off{opacity:.45}
+.au-d.today{background:var(--ink);color:var(--bg)}
+.au-d.today small{opacity:.8}
+.au-d.today.off{opacity:1}
+.au-d.today i{background:var(--bg)}
+.au-d:hover:not(.today){background:var(--glass2)}
+.au-next{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 20px;border-radius:999px;min-width:0}
+.au-next div{flex:1;min-width:0}
+.au-next small{display:block;font-size:12px;opacity:.75}
+.au-next b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au-go{flex:none;width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--au2));color:var(--onAcc);cursor:pointer;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 45%,transparent)}
+.au-rings{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:26px}
+.au-rings svg{flex:none}
+.au-rings ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:13px;min-width:0}
+.au-rings li{display:flex;flex-direction:column;line-height:1.2}
+.au-rings li span{opacity:.72;font-size:12px}
+.au-rings li b{font-size:14px}
+.au-rings li:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
+.au-rings li{display:block}.au-rings li span{display:block;margin-left:14px}.au-rings li b{display:inline}
+.au-mood{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.au-glass{background:var(--glass);border:1px solid var(--edge);box-shadow:0 10px 36px var(--shade),inset 0 1px 0 var(--edge)}
+.au-glass.blur{-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%)}
+@media(max-width:1100px){.au-hero{grid-template-columns:1fr}}
+@media(max-width:560px){.au-d b{font-size:15px}.au-week{padding:6px;gap:2px}.au-rings{flex-wrap:wrap}}
+/* depth */
+${sel} .card,${sel} .dx-card{position:relative}
+${sel} .card::before,${sel} .dx-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.14),transparent 38%);opacity:.7}
+${sel} .card>*,${sel} .dx-card>*{position:relative}
+${sel}.board .card::before,${sel}.board .dx-card::before{display:none}
+/* lesson glow */
+${sel} .pl-lesson{border-radius:18px;box-shadow:0 0 0 1px color-mix(in srgb,var(--lesson-colour,var(--accent)) 55%,transparent),0 8px 24px -8px var(--lesson-colour,var(--accent))!important;overflow:hidden}
+${sel} .pl-lesson-head{background:color-mix(in srgb,var(--lesson-colour,var(--accent)) 34%,transparent)!important;color:var(--ink)!important;border-left:5px solid var(--lesson-colour,var(--accent))!important}
+${sel} .pl-lesson-head *{color:var(--ink)}
+/* one calm entrance when the dashboard first opens */
+@keyframes auIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.au-in>*{animation:auIn .55s cubic-bezier(.2,.7,.2,1) both}
+.au-in>*:nth-child(2){animation-delay:.07s}.au-in>*:nth-child(3){animation-delay:.14s}
+.au-in .dx-grid>*{animation:auIn .6s cubic-bezier(.2,.7,.2,1) both}
+.au-in .dx-grid>*:nth-child(2){animation-delay:.08s}.au-in .dx-grid>*:nth-child(3){animation-delay:.16s}
+@media(prefers-reduced-motion:reduce){.au-in>*,.au-in .dx-grid>*{animation:none}}
+/* wallpaper picker */
+#auStyle button{padding:9px 16px;border-radius:999px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;font:inherit;cursor:pointer}
+#auStyle button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:transparent;font-weight:650}
+#auBgPick{margin-top:14px}
+#auBgPick h3{font-size:15px;margin:0 0 8px}
+#auBgPick .row{display:flex;gap:10px;flex-wrap:wrap}
+${sel} #app #auBgPick button{display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:16px!important;padding:8px 10px!important;font-size:12px}
+#auBgPick button i{display:block;width:84px;height:48px;border-radius:10px;border:1px solid var(--edge)}
+#auBgPick button[aria-pressed=true]{outline:2px solid var(--accent)}
+`;
+const st=document.createElement('style');st.id='aurora-css';st.textContent=c;document.head.appendChild(st);
+try{const lite=(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2;if(lite)document.body.classList.add('au-lite')}catch(x){}
+
+/* ---- behaviour ---- */
+const isAu=()=>/^Aurora/.test(document.body.dataset.theme||'');
+const tod=()=>{const h=new Date().getHours();return h<5?'night':h<12?'morning':h<17?'afternoon':h<21?'evening':'night'};
+const MOOD={morning:'fresh morning',afternoon:'steady afternoon',evening:'calm evening',night:'quiet night'};
+const mins=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):0};
+const nowM=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const fmtD=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'');
+const BRK=/^(recess|lunch|break)$/i;
+function dots(r,n,k,col){let o='';for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n;o+=`<circle cx="${(65+r*Math.cos(a)).toFixed(1)}" cy="${(65+r*Math.sin(a)).toFixed(1)}" r="2.3" fill="${i<k?col:'currentColor'}" opacity="${i<k?1:.16}"/>`}return o}
+function hero(){
+ const d=new Date(),ds=dateISO(d),now=nowM();let rows=[];try{rows=plRows(ds)}catch(x){}
+ const real=rows.filter(l=>!BRK.test(l.subject||l.name||''));
+ const cur=real.find(l=>mins(l.start)<=now&&now<mins(l.end));
+ const nxt=real.find(l=>mins(l.start)>now);
+ let line1,line2,act='';
+ if(cur){line1='Now · ends in '+fmtD(mins(cur.end)-now);line2=(cur.name||cur.subject)+' · '+(mins(cur.end)-mins(cur.start))+' min';act=`plOpen(${J(ds)},${J(cur.id)})`}
+ else if(nxt){line1='Next · in '+fmtD(mins(nxt.start)-now);line2=tl2(nxt.start)+' · '+(nxt.name||nxt.subject)+', '+(mins(nxt.end)-mins(nxt.start))+' min';act=`plOpen(${J(ds)},${J(nxt.id)})`}
+ else{let n='';try{n=nextDay(d)}catch(x){}line1=real.length?'Done for today':'No lessons today';line2=n?'Next school day: '+n:'Enjoy the quiet';act="stPlanner('week')"}
+ // week strip
+ const mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));
+ let strip='',schoolDays=0,pastDays=0;
+ for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);const xs=dateISO(x);let kind='';try{kind=schoolDay(x).kind}catch(e){}let c=0;try{c=plRows(xs).length}catch(e){}
+  const school=kind==='School day';if(school&&i<5){schoolDays++;if(xs<ds)pastDays++}
+  strip+=`<button type="button" class="au-d${xs===ds?' today':''}${c?' has':''}${school?'':' off'}" title="${e(kind||'')}" onclick="stDate=${J(xs)};stPlanner('day')"><small>${'MTWTFSS'[i]}</small><b>${x.getDate()}</b><i></i></button>`}
+ // rings
+ const done=real.filter(l=>mins(l.end)<=now).length,tot=real.length;
+ const dayF=tot?done/tot:0;
+ const weekF=schoolDays?Math.min(1,(pastDays+(rows.length?dayF:0))/schoolDays):0;
+ let recs=[];try{recs=Object.values(a2().profiles).flatMap(p=>p.records||[])}catch(x){}
+ const openN=recs.filter(r=>r.status!=='Complete').length,fuF=recs.length?(recs.length-openN)/recs.length:1;
+ const N=[40,32,24],R=[54,42,30];
+ const rg=[['--accent',dayF],['--au2',weekF],['--trim',fuF]].map(([v,f],i)=>dots(R[i],N[i],Math.round(f*N[i]),`var(${v})`)).join('');
+ return `<div class="au-hero" id="auHero"><div class="au-left"><div class="au-week au-glass blur" role="group" aria-label="This week">${strip}</div><div class="au-next au-glass blur"><div><small>${e(line1)}</small><b>${e(line2)}</b></div><button type="button" class="au-go" aria-label="Open" onclick="${act}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>
+ <section class="au-rings au-glass blur" aria-label="Day rings"><svg width="130" height="130" viewBox="0 0 130 130" role="img" aria-label="Progress rings">${rg}</svg><ul><li style="--c:var(--accent)"><b>Day plan</b><span>${done} of ${tot} lessons</span></li><li style="--c:var(--au2)"><b>Week</b><span>${Math.round(weekF*100)}% through</span></li><li style="--c:var(--trim)"><b>Follow-ups</b><span>${openN?openN+' open':'all clear'}</span></li></ul></section></div>`}
+function tl2(t){try{return plTime(t)||t}catch(x){return t}}
+const BGS=[['orbs','Orbs'],['waves','Waves'],['bokeh','Bokeh'],['ribbons','Ribbons'],['plain','Plain']];
+window.auBg=v=>{ext().ui??={};ext().ui.auBg=v;save();render()};
+window.auStyle=k=>{ext().ui??={};const u=ext().ui;S.theme=k==='aurora'?(u.lastAurora||'Aurora Violet'):(u.lastClassic||'Biro');save();render()};
+function styleSwitch(){
+ const g=document.querySelector('.theme-gallery');if(!g)return;const au=isAu();ext().ui??={};
+ if(au)ext().ui.lastAurora=S.theme;else ext().ui.lastClassic=S.theme;
+ g.querySelectorAll('.theme-option').forEach(b=>{const a=/^\s*Aurora/.test(b.textContent);b.style.display=(a===au)?'':'none'});
+ let w=document.getElementById('auStyle');
+ if(!w){w=document.createElement('div');w.id='auStyle';g.before(w)}
+ const h='<div class="row" style="display:flex;gap:8px;margin:6px 0 14px"><button type="button" aria-pressed="'+au+'" onclick="auStyle(\'aurora\')">Aurora</button><button type="button" aria-pressed="'+!au+'" onclick="auStyle(\'classic\')">Classic</button></div>';if(w.dataset.h!==h){w.dataset.h=h;w.innerHTML=h}}
+function paint(){
+ const b=document.body;
+ try{styleSwitch()}catch(x){}
+ if(!isAu()){b.removeAttribute('data-tod');b.removeAttribute('data-aubg');document.getElementById('auHero')?.remove();return}
+ b.dataset.tod=tod();b.dataset.aubg=(ext().ui&&ext().ui.auBg)||'orbs';
+ const root=document.getElementById('dxRoot');
+ if(root&&!board){
+  const fresh=!root.dataset.au;
+  const old=document.getElementById('auHero');
+  const html=hero();
+  if(old){if(!old.dataset.t||Date.now()-old.dataset.t>20000||fresh){old.outerHTML=html}}else root.insertAdjacentHTML('afterbegin',html);
+  const h=document.getElementById('auHero');if(h)h.dataset.t=Date.now();
+  if(fresh){root.dataset.au=1;root.classList.add('au-in');setTimeout(()=>root.classList.remove('au-in'),1200)}
+  const h1=document.querySelector('#app h1');if(h1&&/^Good (morning|afternoon|evening)/i.test(h1.textContent)&&!document.querySelector('.au-mood')){
+   const m=document.createElement('p');m.className='au-mood';m.textContent='Your day · '+MOOD[tod()];h1.after(m)}
+ }
+ const g=document.querySelector('.theme-gallery');
+ if(g&&!document.getElementById('auBgPick')){const cur=(ext().ui&&ext().ui.auBg)||'orbs';const w=document.createElement('div');w.id='auBgPick';
+  const sw={orbs:'radial-gradient(60% 80% at 80% 10%,var(--au2),transparent),radial-gradient(60% 80% at 10% 30%,var(--au1),transparent),var(--bg)',waves:'linear-gradient(115deg,var(--au1),transparent 40%),linear-gradient(245deg,var(--au2),transparent 45%),var(--bg)',bokeh:'radial-gradient(18px 18px at 20% 30%,var(--au2),transparent),radial-gradient(28px 28px at 70% 25%,var(--au1),transparent),radial-gradient(22px 22px at 50% 75%,var(--au3),transparent),var(--bg)',ribbons:'conic-gradient(from 210deg at 75% 115%,var(--au1),var(--au2),var(--au3),var(--au1))',plain:'radial-gradient(70% 60% at 50% -10%,var(--au1),transparent),var(--bg)'};
+  w.innerHTML='<h3>Aurora background</h3><div class="row">'+BGS.map(([k,n])=>`<button type="button" aria-pressed="${cur===k}" onclick="auBg('${k}')"><i style="background:${sw[k]}"></i>${n}</button>`).join('')+'</div>';
+  g.after(w)}
+}
+const _ra=render;render=function(){_ra();try{paint()}catch(x){console.warn('aurora',x)}};
+setInterval(()=>{try{if(isAu()&&document.getElementById('auHero')&&!document.hidden){document.body.dataset.tod=tod();const o=document.getElementById('auHero');o.outerHTML=hero();document.getElementById('auHero').dataset.t=Date.now()}}catch(x){}},60000);
 })();
 
 </script>
