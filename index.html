@@ -2892,7 +2892,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.12.0',SCHEMA=3;
+const APP_VERSION='3.12.1',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
@@ -3096,6 +3096,20 @@ document.head.appendChild(css);
 const sub=document.querySelector('.brandcopy small');if(sub)sub.textContent='Classroom workspace';
 const _r=render;render=function(){try{if(S.theme==='Botanical'&&!ext().uiTheme3){ext().uiTheme3=1;S.theme='Biro';save()}}catch(x){}_r();document.body.dataset.theme=S.theme;const ap=document.querySelector('.atlas-path');if(ap)ap.textContent=ap.textContent.replace(/^Atlas \/ /i,'');const ls=document.querySelector('.atlas-launch small');if(ls)ls.textContent='Today';document.body.classList.add('hub3');const t=document.querySelector('.pl-day-head');
  const td=dateISO(new Date());document.querySelectorAll('.pl-day').forEach(d=>d.classList.toggle('today',d.dataset.stDrop===td))};
+})();
+
+/* double lessons fill a double slot: card height follows duration (one slot = 50 min) */
+(function(){
+ const tmin=t=>{const x=/^(\d\d):(\d\d)$/.exec(t||'');return x?+x[1]*60+ +x[2]:null};
+ const st=document.createElement('style');
+ st.textContent='#app .pl-lesson[data-k]{display:flex;flex-direction:column}#app .pl-lesson[data-k] .pl-lesson-head{flex:1 1 auto}';
+ document.head.appendChild(st);
+ const _c=plCard;
+ plCard=function(l,ds){
+  let h=_c(l,ds);const a=tmin(l.start),b=tmin(l.end);
+  if(a!=null&&b!=null&&b>a){const k=Math.round((b-a)/50);
+   if(k>=2)h=h.replace('<article ','<article data-k="'+k+'" ').replace('style="','style="min-height:calc('+k+' * 53px + '+(k-1)+' * 7px);')}
+  return h};
 })();
 
 </script>
