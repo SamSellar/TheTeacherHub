@@ -2892,7 +2892,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.12.1',SCHEMA=3;
+const APP_VERSION='3.12.2',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
@@ -3109,6 +3109,32 @@ const _r=render;render=function(){try{if(S.theme==='Botanical'&&!ext().uiTheme3)
   let h=_c(l,ds);const a=tmin(l.start),b=tmin(l.end);
   if(a!=null&&b!=null&&b>a){const k=Math.round((b-a)/50);
    if(k>=2)h=h.replace('<article ','<article data-k="'+k+'" ').replace('style="','style="min-height:calc('+k+' * 53px + '+(k-1)+' * 7px);')}
+  return h};
+})();
+
+/* lesson focus + notes: tidy stacked layout, soft tinted blocks, quiet action pills */
+(function(){
+ const st=document.createElement('style');
+ const P='html body.hub3.hub3 #app .pl-lesson';
+ st.textContent=`
+${P}{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;padding-bottom:0}
+${P} .pl-lesson-head{width:100%}
+${P} .pl-focus,${P} .pl-notes{background:transparent!important;color:inherit;border:0;margin:0;border-radius:0;font-size:12.5px;line-height:1.5;padding:8px 14px;flex:none;width:100%;box-sizing:border-box}
+${P} .pl-focus{font-weight:700;font-size:13px;border-top:1px solid color-mix(in srgb,var(--lesson-colour,#999) 30%,transparent);padding-bottom:2px;display:flex;gap:6px;align-items:baseline}
+${P} .pl-focus::before{content:"Focus";font-size:10.5px;font-weight:700;letter-spacing:.02em;opacity:.6;font-style:normal;flex:none}
+${P} .pl-notes{opacity:.88;padding-top:2px;padding-bottom:6px;font-weight:400}
+${P} .pl-notes:not(.pl-focus + .pl-notes){border-top:1px solid color-mix(in srgb,var(--lesson-colour,#999) 30%,transparent);padding-top:8px}
+${P} .st-meta{display:inline-flex;margin:0;padding:0}
+${P} .pl-acts button,${P} .st-meta button,${P} > button:not(.pl-lesson-head){font-size:11.5px;font-weight:600;padding:3px 10px;margin:0;border-radius:999px;background:color-mix(in srgb,var(--lesson-colour,#999) 14%,transparent);color:inherit;border:1px solid color-mix(in srgb,var(--lesson-colour,#999) 35%,transparent);box-shadow:none;min-height:0;width:auto;opacity:.85}
+${P} .pl-acts button:hover,${P} .st-meta button:hover,${P} > button:not(.pl-lesson-head):hover{opacity:1;background:color-mix(in srgb,var(--lesson-colour,#999) 28%,transparent)}
+`;
+ document.head.appendChild(st);
+ const _c=plCard;
+ plCard=function(l,ds){
+  let h=_c(l,ds);
+  /* put the two action pills on one row at the bottom */
+  const m=/<div class="st-meta">(.*?)<\/div>(<button[^>]*>Swap slot<\/button>)<\/article>$/s.exec(h);
+  if(m)h=h.slice(0,m.index)+'<div class="pl-acts" style="display:flex;gap:6px;padding:6px 10px 9px;flex-wrap:wrap">'+m[1]+m[2]+'</div></article>';
   return h};
 })();
 
