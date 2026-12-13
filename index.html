@@ -2892,7 +2892,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.12.2',SCHEMA=3;
+const APP_VERSION='3.12.3',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
@@ -3136,6 +3136,18 @@ ${P} .pl-acts button:hover,${P} .st-meta button:hover,${P} > button:not(.pl-less
   const m=/<div class="st-meta">(.*?)<\/div>(<button[^>]*>Swap slot<\/button>)<\/article>$/s.exec(h);
   if(m)h=h.slice(0,m.index)+'<div class="pl-acts" style="display:flex;gap:6px;padding:6px 10px 9px;flex-wrap:wrap">'+m[1]+m[2]+'</div></article>';
   return h};
+})();
+
+/* lesson dialog: Save lesson at the top as well as the bottom */
+(function(){
+ const st=document.createElement('style');
+ st.textContent='#plDialog form>.row.between:first-child{position:sticky;top:-1px;z-index:3;background:var(--panel,#fff);padding:8px 0;margin-top:-8px;gap:8px;align-items:center}#plDialog .pl-topsave{margin-left:auto}#plDialog form>.row.between:first-child h2{margin-right:auto}';
+ document.head.appendChild(st);
+ const _o=plOpen;
+ plOpen=function(){_o.apply(this,arguments);
+  const h=document.querySelector('#plDialog form>.row.between');if(!h||h.querySelector('.pl-topsave'))return;
+  const b=document.createElement('button');b.type='submit';b.className='primary pl-topsave';b.textContent='Save lesson';
+  h.insertBefore(b,h.lastElementChild)};
 })();
 
 </script>
