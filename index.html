@@ -2892,7 +2892,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.10.1',SCHEMA=3;
+const APP_VERSION='3.11.0',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
@@ -3556,7 +3556,7 @@ const _r=render;render=function(){_r();try{tidy()}catch(x){console.warn('retire'
 (function(){
 'use strict';
 const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday'],D3=['Mon','Tue','Wed','Thu','Fri'];
-const PLACES=[['any','Any time'],['first','First lesson of the day'],['last','Last lesson of the day'],['beforeRecess','Before recess'],['afterRecess','Right after recess'],['midday','After recess, before lunch'],['afterLunchAny','After lunch'],['afterLunch','Right after lunch']];
+const PLACES=[['any','Any time'],['first','First lesson of the day'],['last','Last lesson of the day'],['beforeRecess','Anytime before recess'],['beforeLunch','Anytime before lunch'],['afterRecessAny','Anytime after recess'],['afterRecess','Right after recess'],['midday','After recess, before lunch'],['afterLunchAny','Anytime after lunch'],['afterLunch','Right after lunch']];
 const FIXED_RE=/^(recess|lunch|morning circle|assembly|break|roll call|eating time|sport)/i;
 const m=t=>{const x=/^(\d{1,2}):(\d{2})/.exec(t||'');return x?(+x[1])*60+(+x[2]):0};
 const hhmm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
@@ -3580,7 +3580,7 @@ function segments(a){
  const rec=fx.find(f=>/recess|break/i.test(f.name)),lun=fx.find(f=>/lunch/i.test(f.name));
  const segs=[];let cur=S0,prev='';
  const push=(a0,b0,after,before)=>{const n=Math.floor((b0-a0)/P);if(n>0)segs.push({start:a0,n,after,before,
-   afterRecess:!!rec&&a0>=m(rec.end),afterLunch:!!lun&&a0>=m(lun.end),beforeRecess:rec?a0<m(rec.start):false,right:{recess:rec&&a0===m(rec.end),lunch:lun&&a0===m(lun.end)}})};
+   afterRecess:!!rec&&a0>=m(rec.end),afterLunch:!!lun&&a0>=m(lun.end),beforeRecess:rec?a0<m(rec.start):false,beforeLunch:lun?a0<m(lun.start):true,right:{recess:rec&&a0===m(rec.end),lunch:lun&&a0===m(lun.end)}})};
  for(const f of fx){const fs=Math.max(m(f.start),S0),fe=Math.min(m(f.end),E0);if(fs>cur)push(cur,fs,prev,f.name);cur=Math.max(cur,fe);prev=f.name}
  if(E0>cur)push(cur,E0,prev,'');
  return{segs,fx,rec,lun}}
@@ -3590,6 +3590,8 @@ function okPlace(pl,seg,si,segs,o,len,hasRec,hasLun){
   case 'first':return si===0&&o===0;
   case 'last':return lastSeg&&o+len===seg.n;
   case 'beforeRecess':return hasRec?seg.beforeRecess:si===0;
+  case 'beforeLunch':return seg.beforeLunch;
+  case 'afterRecessAny':return hasRec?seg.afterRecess:si>0;
   case 'afterRecess':return !!seg.right.recess&&o===0;
   case 'midday':return hasRec&&hasLun?(seg.afterRecess&&!seg.afterLunch):(hasRec?seg.afterRecess:true);
   case 'afterLunchAny':return hasLun?seg.afterLunch:lastSeg;
@@ -3628,7 +3630,9 @@ function generate(a){
  return{grid,placed,fails,lessons}}
  let R=attempt(0);
  for(let k=1;k<=400&&R.fails.length;k++){const T=attempt(k);if(T.fails.length<R.fails.length)R=T}
- const{grid,fails,lessons}=R;
+ let grid=R.grid,fails=R.fails,placedList=R.placed;
+ if(a.manual){placedList=a.manual;fails=[];grid=DAYS.map(()=>segs.map(sg=>Array(sg.n).fill(null)));a.manual.forEach(l=>{for(let k=0;k<l.len;k++){const row=grid[l.d]&&grid[l.d][l.si];if(row)row[l.o+k]=l}})}
+ const lessons=lessons0;
  // filler
  let free=0;
  for(let d=0;d<5;d++)for(let si=0;si<segs.length;si++){const row=grid[d][si];for(let o=0;o<row.length;o++){if(!row[o]){if(a.filler){const f={subject:a.filler,d,si,o,len:1,fill:true};row[o]=f}else free++}}}
@@ -3637,15 +3641,15 @@ function generate(a){
  for(let d=0;d<5;d++){
   for(const f of fx){const s=Math.max(m(f.start),m(a.start)),e2=Math.min(m(f.end),m(a.end));if(e2>s)out.push({d,start:s,end:e2,subject:f.name,fixed:true})}
   for(let si=0;si<segs.length;si++){const seg=segs[si],row=grid[d][si];let o=0;
-   while(o<row.length){const c=row[o];if(!c){out.push({d,start:seg.start+o*P,end:seg.start+(o+1)*P,subject:'',free:true});o++;continue}
+   while(o<row.length){const c=row[o];if(!c){out.push({d,si,o,start:seg.start+o*P,end:seg.start+(o+1)*P,subject:'',free:true});o++;continue}
     let k=o+1;while(k<row.length&&row[k]===c)k++;
     if(c.fill){while(k<row.length&&row[k]&&row[k].fill&&row[k].subject===c.subject)k++}
-    out.push({d,start:seg.start+o*P,end:seg.start+k*P,subject:c.subject,dbl:c.dbl});o=k}}}
+    out.push({d,si,o,start:seg.start+o*P,end:seg.start+k*P,subject:c.subject,dbl:c.dbl,fill:!!c.fill});o=k}}}
  out.sort((x,y)=>x.d-y.d||x.start-y.start);
  const starts=[];segs.forEach(sg=>{for(let o=0;o<sg.n;o++)starts.push(sg.start+o*P)});
  out.forEach(b=>{if(!b.fixed&&!b.free){const k=starts.indexOf(b.start);if(k>=0){b.no=k+1;b.nn=Math.round((b.end-b.start)/P)}}});
  const need=lessons.reduce((n,l)=>n+l.len,0),avail=5*segs.reduce((n,s)=>n+s.n,0);
- return{out,fails,free,need,avail,segs}}
+ return{out,fails,free,need,avail,segs,placed:placedList}}
 /* ---- page ---- */
 const css=document.createElement('style');css.textContent=`
 .ap-wrap{display:grid;gap:16px}
@@ -3656,6 +3660,7 @@ const css=document.createElement('style');css.textContent=`
 .ap-b b{color:inherit}
 .ap-b small{display:block;opacity:.85;font-size:11px;color:inherit!important}
 .ap-b.fx{background:var(--soft)!important;color:var(--muted)!important;border-left-color:var(--line)}
+.ap-b.drag{cursor:grab}.ap-b.drag:active{cursor:grabbing}.ap-b.sel{outline:3px solid var(--accent);outline-offset:1px}.ap-b[data-k]:not(.drag):hover{background:var(--soft)!important}
 .ap-b.free{background:transparent!important;border:1px dashed var(--line);color:var(--muted)}
 .ap-b.dbl{outline:2px solid rgba(255,255,255,.7);outline-offset:-2px}
 .ap-rules td,.ap-rules th{padding:6px 6px;vertical-align:middle}
@@ -3672,6 +3677,7 @@ const css=document.createElement('style');css.textContent=`
 const ink=h=>{const x=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!x)return '#17231d';const n=parseInt(x[1],16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)<140?'#fff':'#17231d'};
 const opt=(list,cur)=>list.map(([v,l])=>`<option value="${e(v)}"${String(v)===String(cur)?' selected':''}>${e(l)}</option>`).join('');
 const lenOpts=P=>[1,2,3,4].map(n=>[n,n*P+' min']);
+let sel=null;
 function page(){
  const a=A();const g=generate(a);const P=a.period;
  const subs=plSubjectNames().filter(n=>!FIXED_RE.test(n));
@@ -3683,10 +3689,12 @@ function page(){
   <td><div class="ap-days">${D3.map((d,k)=>`<button type="button" aria-pressed="${(r.days||[]).includes(k)}" onclick="apDay(${i},${k})">${d[0]}</button>`).join('')}</div></td>
   <td><button type="button" aria-label="Remove ${e(r.subject)}" onclick="apDel(${i})">✕</button></td></tr>`).join('');
  const fixed=a.fixed.map((f,i)=>`<div class="ap-fixed"><input value="${e(f.name)}" aria-label="Block name" onchange="apFix(${i},'name',this.value)"><input type="time" value="${e(f.start)}" aria-label="Start" onchange="apFix(${i},'start',this.value)"><input type="time" value="${e(f.end)}" aria-label="End" onchange="apFix(${i},'end',this.value)"><button type="button" onclick="apFixDel(${i})" aria-label="Remove ${e(f.name)}">✕</button></div>`).join('');
+ const selK=sel;
  const stackH=min=>Math.max(16,min*1.05);
  const cols=DAYS.map((dn,d)=>`<div class="ap-col"><h4>${dn}</h4><div class="ap-stack">${g.out.filter(b=>b.d===d).map(b=>{const mins=b.end-b.start;
    const cls=b.fixed?'fx':b.free?'free':'';const col=(b.fixed||b.free)?'':plColour(b.subject);const bg=col?`background:${col};color:${ink(col)}`:'';
-   return `<div class="ap-b ${cls}${b.dbl?' dbl':''}" style="height:${stackH(mins)}px;${bg}" title="${e(b.subject||'Free')} ${tm(b.start)}–${tm(b.end)}"><b>${e(b.subject||'Free')}</b>${mins>=30?`<small>${b.no?(b.nn>1?'Lessons '+b.no+'–'+(b.no+b.nn-1):'Lesson '+b.no)+' · ':''}${tm(b.start)}–${tm(b.end)}</small>`:''}</div>`}).join('')}</div></div>`).join('');
+   const k=(b.fixed||b.fill)?'':b.d+','+b.si+','+b.o;const drag=(!b.fixed&&!b.free&&!b.fill);
+   return `<div class="ap-b ${cls}${b.dbl?' dbl':''}${k&&k===selK?' sel':''}${drag?' drag':''}"${k?` data-k="${k}" onclick="apPick('${k}')" ondragover="event.preventDefault()" ondrop="apDrop(event,'${k}')"`:''}${drag?` draggable="true" ondragstart="apDrag(event,'${k}')"`:''} style="height:${stackH(mins)}px;${bg}" title="${e(b.subject||'Free')} ${tm(b.start)}–${tm(b.end)}"><b>${e(b.subject||'Free')}</b>${mins>=30?`<small>${b.no?(b.nn>1?'Lessons '+b.no+'–'+(b.no+b.nn-1):'Lesson '+b.no)+' · ':''}${tm(b.start)}–${tm(b.end)}</small>`:''}</div>`}).join('')}</div></div>`).join('');
  const warns=[];
  if(g.need>g.avail)warns.push(`You've asked for ${g.need*P/60} hours of lessons but there is room for ${g.avail*P/60} hours.`);
  const fc={},fl={};g.fails.forEach(l=>{const k=l.subject+(l.dbl?' (double)':'');fc[k]=(fc[k]||0)+1;fl[k]=l.len*P});
@@ -3701,10 +3709,10 @@ function page(){
   <div class="row"><button type="button" onclick="apAdd()">＋ Add subject</button><label class="field">Fill any gaps with<select onchange="apSet('filler',this.value)">${opt([['','Leave free'],...subs.map(n=>[n,n])],a.filler)}</select></label></div>
   <p class="muted">A double lesson is twice the length and stays in one block. "Every day" = tick all five days and set lessons per week to 5.</p></div>
  <div class="card"><h3>3 · Preview</h3>${warns.length?warns.map(w=>`<div class="ap-warn" style="margin-bottom:8px">${e(w)}</div>`).join(''):`<div class="ap-ok" style="margin-bottom:8px">Everything fits. ${g.need*P/60} hours of lessons placed.</div>`}
-  <div class="ap-grid">${cols}</div>
+  ${a.manual?'<div class="ap-ok" style="margin-bottom:8px">You moved lessons by hand. Changing a rule or pressing Shuffle rebuilds the plan. <button type="button" onclick="apRebuild()">Rebuild automatically</button></div>':'<p class="muted" style="margin:0 0 8px">Drag a lesson to another slot, or tap one lesson then tap where it should go. Two lessons swap places.</p>'}<div class="ap-grid">${cols}</div>
   <div class="row" style="margin-top:12px"><button type="button" onclick="apShuffle()">⟳ Shuffle</button><span class="muted">Terms:</span>${[1,2,3,4].map(n=>`<label class="pu-term"><input type="checkbox" ${a.terms.includes(n)?'checked':''} onchange="apTerm(${n},this.checked)">T${n}</label>`).join('')}<button type="button" class="primary" onclick="apApply()">Apply to my weekly timetable</button>${prev?'<button type="button" onclick="apRestore()">Restore my previous timetable</button>':''}</div></div></div>`}
 stPages['Auto planner']=page;
-const ch=()=>{save();render()};
+const ch=()=>{delete A().manual;sel=null;save();render()};
 window.apSet=(k,v)=>{A()[k]=v;ch()};
 window.apRule=(i,k,v)=>{const r=A().rules[i];if(!r)return;r[k]=v;if(k==='perWeek'&&(r.doubles||0)>v)r.doubles=v;ch()};
 window.apDay=(i,d)=>{const r=A().rules[i];const s=new Set(r.days||[]);s.has(d)?s.delete(d):s.add(d);r.days=[...s].sort();ch()};
@@ -3727,6 +3735,32 @@ window.apApply=()=>{const a=A();const g=generate(a);
  const st=plStore();for(const n of new Set(S.timetable.map(x=>x.subject)))if(!st.labels.includes(n))st.labels.push(n);
  save();render();toast2('Weekly timetable updated')};
 window.apRestore=()=>{const a=A();if(!a.prev)return;if(!confirm('Put your previous weekly timetable back?'))return;S.timetable=a.prev;a.prev=null;save();render();toast2('Previous timetable restored')};
+const parse=k=>{const [d,si,o]=k.split(',').map(Number);return{d,si,o}};
+function move(from,to){
+ const a=A();const g=generate(a);const man=a.manual?a.manual:g.placed.map(l=>({subject:l.subject,dbl:!!l.dbl,d:l.d,si:l.si,o:l.o,len:l.len}));
+ const segs=g.segs;
+ const find=k=>man.find(l=>l.d===k.d&&l.si===k.si&&k.o>=l.o&&k.o<l.o+l.len);
+ const L=find(from);if(!L)return 'Nothing to move there';
+ const M=find(to);
+ const inb=l=>segs[l.si]&&l.o>=0&&l.o+l.len<=segs[l.si].n;
+ const clash=(x)=>man.some(y=>y!==x&&y.d===x.d&&y.si===x.si&&y.o<x.o+x.len&&x.o<y.o+y.len);
+ const save0={d:L.d,si:L.si,o:L.o};
+ if(M===L)return '';
+ if(M){const sm={d:M.d,si:M.si,o:M.o};
+  L.d=sm.d;L.si=sm.si;L.o=sm.o;M.d=save0.d;M.si=save0.si;M.o=save0.o;
+  if(!(inb(L)&&inb(M))||clash(L)||clash(M)){M.d=sm.d;M.si=sm.si;M.o=sm.o;L.d=save0.d;L.si=save0.si;L.o=save0.o;return "Those two don't fit each other's slots"}}
+ else{let ok=false;for(const off of [0,-(L.len-1)]){L.d=to.d;L.si=to.si;L.o=to.o+off;if(inb(L)&&!clash(L)){ok=true;break}}
+  if(!ok){L.d=save0.d;L.si=save0.si;L.o=save0.o;return "That lesson doesn't fit there"}}
+ a.manual=man;save();
+ const r=a.rules.find(x=>x.subject===L.subject);let note='';
+ if(r){const sg=segs[L.si];if(!(r.days||[0,1,2,3,4]).includes(L.d)||!okPlace(r.place||'any',sg,L.si,segs,L.o,L.len,!!g.segs.some(x=>x.afterRecess),!!g.segs.some(x=>x.afterLunch)))note=' (outside the rule you set for '+L.subject+')'}
+ return 'OK'+note}
+window.apPick=k=>{if(!k)return;if(sel===null){const g=generate(A());const f=parse(k);const isLesson=g.out.some(b=>!b.free&&!b.fixed&&!b.fill&&b.d===f.d&&b.si===f.si&&b.o===f.o);if(isLesson){sel=k;render()}return}
+ if(sel===k){sel=null;render();return}
+ const msg=move(parse(sel),parse(k));sel=null;render();if(msg&&msg!=='OK')toast2(msg.startsWith('OK')?'Moved'+msg.slice(2):msg)};
+window.apDrag=(ev,k)=>{ev.dataTransfer.setData('text/plain',k);ev.dataTransfer.effectAllowed='move'};
+window.apDrop=(ev,k)=>{ev.preventDefault();const from=ev.dataTransfer.getData('text/plain');if(!from||from===k)return;const msg=move(parse(from),parse(k));sel=null;render();if(msg&&msg!=='OK')toast2(msg.startsWith('OK')?'Moved'+msg.slice(2):msg)};
+window.apRebuild=()=>{ch()};
 window.apGenerate=()=>generate(A());
 })();
 
