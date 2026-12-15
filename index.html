@@ -2892,7 +2892,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.23.0',SCHEMA=3;
+const APP_VERSION='3.24.0',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
@@ -3864,7 +3864,11 @@ st.textContent=`
 .ph-bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .ph-bar button{border-radius:99px;padding:6px 12px;font-size:13px}
 .ph-bar button.on{background:var(--accent,#3b5bdb);color:#fff;border-color:transparent}
-.ph-ub{margin:18px 0 4px}
+.ph-us{border-left:3px solid var(--accent,#3b5bdb)!important}
+.ph-uh{text-align:left!important;background:color-mix(in srgb,var(--accent,#3b5bdb) 10%,var(--panel,#fff))!important}
+.ph-uh input{display:block;font-size:11px;padding:2px 4px;width:118px;margin-top:2px}
+.ph-roll{max-height:70vh}
+.ph-roll .nm{min-width:170px}
 .ph-wrap{overflow:auto;max-width:100%;border:1px solid var(--line,#ddd);border-radius:14px}
 .ph-t{border-collapse:separate;border-spacing:0;font-size:13px}
 .ph-t th,.ph-t td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line,#eee);white-space:nowrap;background:var(--panel,#fff)}
@@ -3892,6 +3896,7 @@ window.phRow=(sid,v,u)=>{const p=P().p[sid]??={};items(u,kind).forEach(i=>{if(v)
 window.phTickAll=()=>{const l=unit?items(unit,kind):allItems(kind);S.students.forEach(s=>{const p=P().p[s.id]??={};l.forEach(i=>{if(!p[i.key])p[i.key]='y'})});save();render()};
 window.phClearAll=()=>{if(!confirm(unit?'Clear every result for this unit?':'Clear every result for ALL units?'))return;const l=unit?items(unit,kind):allItems(kind);S.students.forEach(s=>{const p=P().p[s.id]||{};l.forEach(i=>delete p[i.key])});save();render()};
 window.phCol=key=>{S.students.forEach(s=>{const p=P().p[s.id]??={};if(!p[key])p[key]='y'});save();render()};
+window.phRowAll=sid=>{const p=P().p[sid]??={};allItems(kind).forEach(i=>{if(!p[i.key])p[i.key]='y'});save();render()};
 window.phView=v=>{view=v;render()};
 window.phUnit=u=>{unit=u;render()};
 window.phKind=k=>{kind=k;render()};
@@ -3920,10 +3925,20 @@ function enter(){
  if(unit){const list=items(unit,kind);
   if(!list.length)return h+`<p class="muted">No ${kind==='heart'?'heart words':kind==='morph'?'morphology targets':'items'} in Unit ${unit}.</p>`;
   return h+`<div class="ph-bar">${dateIn(unit)}</div>`+unitTable(unit,list)}
- let any=false;
- UNITS.forEach(U=>{const list=items(U.unit,kind);if(!list.length)return;any=true;
-  h+=`<div class="ph-ub"><div class="ph-bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Unit ${U.unit}</h3>${dateIn(U.unit)}</div>${unitTable(U.unit,list)}</div>`});
- return any?h:h+'<p class="muted">Nothing to show.</p>'}
+ const list=allItems(kind);if(!list.length)return h+'<p class="muted">Nothing to show.</p>';
+ return h+'<p class="muted" style="margin:4px 0">Scroll sideways: Unit 1 → Unit 30. Student names stay in view.</p>'+rollTable(list)}
+function rollTable(list){
+ const ug=[],wg=[];list.forEach(i=>{const u=+i.key.replace('h','').split('.')[0];i.u=u;const g=ug[ug.length-1];if(g&&g.u===u)g.n++;else ug.push({u,n:1});const w=wg[wg.length-1];if(w&&w.w===i.word&&w.u===u&&kind!=='heart')w.n++;else wg.push({w:i.word,u,n:1})});
+ const first=new Set();ug.forEach((g,idx)=>{});let seen=new Set();list.forEach(i=>{if(!seen.has(i.u)){seen.add(i.u);first.add(i.key)}});
+ const b=i=>first.has(i.key)?' ph-us':'';
+ const r1=ug.map(g=>`<th colspan="${g.n}" class="ph-us ph-uh"><b>Unit ${g.u}</b><input type="date" value="${e(dateOf(g.u))}" aria-label="Unit ${g.u} date" onchange="phDate(${g.u},this.value)"></th>`).join('');
+ let k=0;const r2=wg.map(w=>{const c=`<th colspan="${w.n}" class="${first.has(list[k].key)?'ph-us':''}">${e(w.w)}</th>`;k+=w.n;return c}).join('');
+ const r3=kind==='heart'?'':list.map(i=>`<th class="tg${b(i)}">${e(i.t)}</th>`).join('');
+ const r4=list.map(i=>`<th class="${b(i).trim()}"><button type="button" class="ph-mini" aria-label="Tick all for ${e(i.word)}" onclick="phCol('${i.key}')">✓ all</button></th>`).join('');
+ const rows=S.students.map(s=>{const p=pct(s.id,list);
+  return `<tr><td class="nm">${e(s.name)} <button type="button" class="ph-mini" onclick="phRowAll('${s.id}')">All ✓</button></td><td class="ph-tot ${cls(p)}"><b>${fmt(p)}</b></td>${list.map(i=>{const v=val(s.id,i.key);return `<td class="${b(i).trim()}"><button type="button" class="ph-c ${v}" aria-label="${e(i.word+' '+i.t)}" onclick="phSet('${s.id}','${i.key}')">${v==='y'?'✓':v==='n'?'✗':''}</button></td>`}).join('')}</tr>`}).join('');
+ const cp=list.map(i=>{const p=classPct([i]);return `<td class="ph-tot ${cls(p)}${b(i)}">${fmt(p)}</td>`}).join('');
+ return `<div class="ph-wrap ph-roll"><table class="ph-t"><thead><tr><th class="nm">Student</th><th rowspan="${kind==='heart'?3:4}">Total</th>${r1}</tr><tr><th class="nm"></th>${r2}</tr>${r3?`<tr><th class="nm"></th>${r3}</tr>`:''}<tr><th class="nm"></th>${r4}</tr></thead><tbody>${rows}<tr><td class="nm">Class</td><td class="ph-tot ${cls(classPct(list))}"><b>${fmt(classPct(list))}</b></td>${cp}</tr></tbody></table></div>`}
 function classView(){
  const rowsU=UNITS.map(U=>{const a=items(U.unit,'spell'),m=items(U.unit,'morph'),hw=items(U.unit,'heart');return {u:U.unit,sp:classPct(a),mo:classPct(m),he:classPct(hw)}});
  const tgt=allItems('spell').map(i=>({...i,p:classPct([i])})).filter(i=>i.p!=null);
