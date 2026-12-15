@@ -2892,7 +2892,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.14.0',SCHEMA=3;
+const APP_VERSION='3.14.1',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
@@ -4631,7 +4631,7 @@ ${dk}{--bg:#16140f;--bg2:#1d1a15;--panel:#221f1a;--card:#221f1a;--ink:#f3eee6;--
 ${sel}{background:var(--bg)!important;color:var(--ink);font-family:var(--font);overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
 ${sel} *{font-family:inherit}
 ${sel} aside{display:none!important}
-${sel} main{margin-left:0!important;max-width:1240px;margin:0 auto!important;padding:0 28px 120px!important}
+${sel} main{margin:0 auto!important;width:100%!important;max-width:1240px!important;box-sizing:border-box!important;padding:0 28px 120px!important}
 ${sel} h1{font-size:40px;font-weight:600;letter-spacing:-.025em;line-height:1.08}
 ${sel} h2,${sel} h3{font-weight:600;letter-spacing:-.01em;font-size:17px}
 ${sel} select,${sel} input,${sel} textarea{max-width:100%}
@@ -4668,7 +4668,7 @@ ${sel} .dx-plan{background:var(--card)!important}
 ${sel} .dx-plan,${sel} .dx-plan h2,${sel} .dx-plan h3,${sel} .dx-plan p,${sel} .dx-plan b,${sel} .dx-plan strong,${sel} .dx-plan small{color:var(--ink)!important}
 /* top bar */
 #th2Top{display:none}
-${sel} #th2Top{display:block;position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+${sel} #th2Top{display:block;position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 97%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 ${sel} .th2-wrap{max-width:1240px;margin:0 auto;padding:0 28px}
 ${sel} .th2-row{display:flex;align-items:center;gap:16px;height:72px}
 ${sel} .th2-brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;letter-spacing:-.01em;white-space:nowrap}
@@ -4681,6 +4681,8 @@ ${sel} .th2-right{margin-left:auto;display:flex;align-items:center;gap:10px}
 ${sel} .th2-date{font-size:13px;color:var(--muted);white-space:nowrap}
 ${sel} .th2-icon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:var(--shadow);color:var(--ink2);border:0;cursor:pointer;padding:0;font-size:20px}
 ${sel} .th2-av{background:var(--accent);color:#fff;font-weight:600;font-size:15px}
+${sel} .th2-top-in,${sel} .th2-sub{box-sizing:border-box}
+${sel} #app .grid>*,${sel} #app .row>div{align-self:start}
 ${sel} .th2-sub{display:flex;flex-wrap:wrap;gap:0 26px;border-bottom:1px solid var(--line)}
 ${sel} .th2-sub button{padding:10px 0 12px;font-size:14.5px;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;box-shadow:none;border-radius:0}
 ${sel} .th2-sub button:hover{color:var(--ink)}
