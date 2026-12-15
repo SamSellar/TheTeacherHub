@@ -2892,7 +2892,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.20.0',SCHEMA=3;
+const APP_VERSION='3.21.0',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
@@ -4676,12 +4676,42 @@ st.textContent=`
 body.board #clFab,body.board #clQuick{display:none}
 html body.hub3 #app .pl-lesson.au-now{animation:clpulse 2.4s ease-in-out infinite}
 @keyframes clpulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 30%,transparent)}}
+
+/* --- calmer Today layout: schedule left, one slim stack right --- */
+@media(min-width:1081px){
+ html body.hub3 #app .dx-grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;align-items:start}
+ html body.hub3 #app .dx-grid>.dx-sched{grid-row:1 / span 2}
+ html body.hub3 #app .dx-grid>.dx-mid,html body.hub3 #app .dx-grid>.dx-right{grid-column:2;display:grid;gap:14px}
+}
+/* planner card: light, compact (solid colour is for the primary button only) */
+html body.hub3.hub3.hub3 #app .dx-plan{background:var(--panel,#fff)!important;color:var(--ink,#111)!important;border:1px solid var(--line,#e4e4e4)!important;box-shadow:none!important;padding:14px 16px!important}
+html body.hub3.hub3.hub3 #app .dx-plan *:not(button):not(button *):not(svg):not(path){color:var(--ink,#111)!important;-webkit-text-fill-color:var(--ink,#111)!important}
+html body.hub3.hub3.hub3 #app .dx-plan p{color:var(--muted,#667)!important;-webkit-text-fill-color:var(--muted,#667)!important;margin:2px 0 0}
+html body.hub3.hub3.hub3 #app .dx-plan button{background:var(--accent,#3b5bdb)!important;border:0!important}
+html body.hub3.hub3.hub3 #app .dx-plan button,html body.hub3.hub3.hub3 #app .dx-plan button *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body.hub3 #app .dx-plan>*:nth-child(2) svg{display:none!important}
+html body.hub3 #app .dx-plan>*:nth-child(2){min-height:0!important;padding:8px 12px!important}
+/* shortcuts: one slim row of small chips */
+html body.hub3 #app .dx-right .dx-card>div:not(:first-child),html body.hub3 #app .dx-right .dx-shortcuts{display:flex!important;flex-wrap:wrap;gap:8px!important}
+html body.hub3 #app .dx-right .dx-card button:not(.primary){min-height:0}
+html body.hub3 #app .dx-right .dx-card [class*=tile],html body.hub3 #app .dx-right .dx-card [class*=short]>button{flex-direction:row!important;padding:6px 12px!important;height:auto!important;gap:6px;font-size:13px;border-radius:99px!important}
+/* softer cards */
+html body.hub3 #app .card,html body.hub3 #app .dx-card{border-radius:18px!important;box-shadow:0 1px 2px rgba(20,30,60,.04),0 6px 20px rgba(20,30,60,.05)!important}
+html body.hub3 #app .card{border-color:color-mix(in srgb,var(--line,#ddd) 70%,transparent)!important}
+html body.hub3 #app .dx-sched .dx-pill{border-radius:14px}
+/* tidy top bar: tools menu */
+#atlasBar .cl-hide-tool{display:none!important}
+#clToolsBtn{font:inherit}
+#clToolPop{position:fixed;z-index:70;min-width:190px;background:var(--panel,#fff);color:var(--ink,#111);border:1px solid var(--line,#ddd);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.22);padding:6px;display:none}
+#clToolPop.open{display:grid;gap:2px}
+#clToolPop button{text-align:left;background:none!important;border:0!important;box-shadow:none!important;color:inherit;padding:9px 12px;border-radius:10px;font-size:14px;cursor:pointer;width:100%}
+#clToolPop button:hover{background:color-mix(in srgb,var(--accent,#3b5bdb) 12%,transparent)!important}
 #clTools{display:none}
 @media(max-width:1080px){#atlasBar{flex-wrap:wrap!important;overflow:visible!important;gap:4px 8px}}
 @media(max-width:760px){.mn-tabs{flex-wrap:wrap!important;overflow:visible!important}#app .quicklinks{flex-wrap:wrap!important;overflow:visible!important}#app .quicklinks>*{max-width:100%;min-width:0}}
 @media(max-width:760px){
  #atlasBar{display:none!important}
- body.cl-tools #atlasBar{display:flex!important;flex-wrap:wrap;gap:6px;position:fixed;left:10px;right:10px;bottom:126px;z-index:59;background:var(--panel,#fff);color:var(--ink,#111);border-radius:14px;padding:10px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+
  #clTools{display:grid;position:fixed;left:14px;bottom:78px;z-index:60;width:38px;height:38px;border-radius:50%;border:1px solid var(--line,#ccc);background:var(--panel,#fff);color:var(--ink,#111);place-items:center;padding:0;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
  #clFab{bottom:78px}#clQuick{bottom:144px}
 }
@@ -4737,15 +4767,32 @@ function chrome(){
   const q=document.createElement('div');q.id='clQuick';q.innerHTML='<form onsubmit="return clAdd(this)"><input type="text" placeholder="Quick add a to-do…" aria-label="Quick add a to-do"><button type="submit" class="primary">Add</button></form>';
   f.onclick=()=>{q.classList.toggle('open');if(q.classList.contains('open'))q.querySelector('input').focus()};
   document.body.append(f,q);
-  const t=document.createElement('button');t.id='clTools';t.type='button';t.setAttribute('aria-label','Tools');t.textContent='⋯';t.onclick=()=>document.body.classList.toggle('cl-tools');document.body.appendChild(t)}
+  const t=document.createElement('button');t.id='clTools';t.type='button';t.setAttribute('aria-label','Tools');t.textContent='⋯';t.onclick=ev=>{ev.stopPropagation();openPop(t)};document.body.appendChild(t)}
 }
 function nowTag(){
  try{const d=new Date(),ds=dateISO(d),nm=d.getHours()*60+d.getMinutes();document.querySelectorAll('.pl-lesson.au-now').forEach(x=>x.classList.remove('au-now'));
   rowsToday().forEach(l=>{const a=mm(l.start),b=mm(l.end);if(a!=null&&b!=null&&nm>=a&&nm<b&&!BRK.test(l.subject||l.name||''))document.querySelectorAll('.pl-lesson[data-st-date="'+ds+'"][data-st-id="'+l.id+'"]').forEach(x=>x.classList.add('au-now'))})}catch(x){}}
+
+const HIDE=/^(Focus mode|Board|Sidebar|Notes|Reference|Pick)$/;
+function toolsMenu(){
+ const bar=$('atlasBar');if(!bar)return;
+ const btns=[...bar.querySelectorAll('button')].filter(b=>b.id!=='clToolsBtn');
+ btns.forEach(b=>b.classList.toggle('cl-hide-tool',HIDE.test(b.textContent.trim())));
+ if(!$('clToolsBtn')){const t=document.createElement('button');t.id='clToolsBtn';t.type='button';t.textContent='Tools ▾';t.setAttribute('aria-haspopup','true');
+  const timer=btns.find(b=>/^Timer$/.test(b.textContent.trim()));(timer||btns[btns.length-1]).after(t);
+  t.onclick=ev=>{ev.stopPropagation();openPop(t)}}
+}
+function openPop(anchor){
+ let pop=$('clToolPop');if(!pop){pop=document.createElement('div');pop.id='clToolPop';document.body.appendChild(pop);document.addEventListener('click',()=>pop.classList.remove('open'));document.addEventListener('keydown',e2=>{if(e2.key==='Escape')pop.classList.remove('open')})}
+ if(pop.classList.contains('open')){pop.classList.remove('open');return}
+ const phone=matchMedia('(max-width:760px)').matches;
+ const want=phone?/^(Search workspace|Focus mode|Board|Sidebar|\+ Create|Timer|Notes|Reference|Pick)$/:HIDE;
+ pop.replaceChildren(...[...document.querySelectorAll('#atlasBar button')].filter(b=>b.id!=='clToolsBtn'&&want.test(b.textContent.trim().replace(/^\S*\s(?=Search)/,''))).map(src=>{const b=document.createElement('button');b.type='button';b.textContent=src.textContent.trim();b.onclick=()=>{pop.classList.remove('open');src.click()};return b}));
+ const r=anchor.getBoundingClientRect();pop.style.top=Math.min(r.bottom+6,innerHeight-300)+'px';pop.style.left=Math.max(8,Math.min(r.left,innerWidth-210))+'px';pop.classList.add('open')}
 let last=null;
 const _r=render;
 render=function(){const key=(window.mnState&&mnState.item)||page;_r();
- try{chrome();today();schedule();nowTag();if(key!==last){last=key;const a=$('app');if(a){a.classList.add('cl-enter');setTimeout(()=>a.classList.remove('cl-enter'),400)}}}catch(x){console.warn('classic',x)}};
+ try{chrome();toolsMenu();today();schedule();nowTag();if(key!==last){last=key;const a=$('app');if(a){a.classList.add('cl-enter');setTimeout(()=>a.classList.remove('cl-enter'),400)}}}catch(x){console.warn('classic',x)}};
 setInterval(()=>{try{if(!document.hidden){today();nowTag()}}catch(x){}},60000);
 })();
 
