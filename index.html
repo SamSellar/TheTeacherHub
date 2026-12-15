@@ -2892,7 +2892,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.13.0',SCHEMA=3;
+const APP_VERSION='3.20.0',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
@@ -3107,8 +3107,8 @@ const _r=render;render=function(){try{if(S.theme==='Botanical'&&!ext().uiTheme3)
  const _c=plCard;
  plCard=function(l,ds){
   let h=_c(l,ds);const a=tmin(l.start),b=tmin(l.end);
-  if(a!=null&&b!=null&&b>a){const k=Math.round((b-a)/50);
-   if(k>=2)h=h.replace('<article ','<article data-k="'+k+'" ').replace('style="','style="min-height:calc('+k+' * 53px + '+(k-1)+' * 7px);')}
+  if(a!=null&&b!=null&&b>a){const k=Math.max(1,Math.round((b-a)/50));
+   h=h.replace('<article ','<article data-k="'+k+'" ').replace('style="','style="min-height:'+(k*104+(k-1)*10)+'px;')}
   return h};
 })();
 
@@ -3922,6 +3922,7 @@ function build(){
  const cur=nav.querySelector('details.current');if(cur)cur.open=true;
  // tab strip
  document.querySelectorAll('.mn-tabs').forEach(x=>x.remove());
+ if(curItem&&(curItem.label==='Curriculum'||curItem.label==='Units')){const both=[];MENU.forEach(([g,its])=>its.forEach(([n,tabs])=>{if(n==='Curriculum'||n==='Units')tabs.forEach(t=>{if(ORIG[t[1]])both.push(t)})}));curItem.tabs=both}
  const app=document.getElementById('app');
  if(curItem&&curItem.tabs.length>1&&app&&!document.body.classList.contains('board')){
   const bar=document.createElement('div');bar.className='mn-tabs';bar.setAttribute('role','tablist');
@@ -3931,6 +3932,7 @@ function build(){
   const mine=new Set();curItem.tabs.forEach(([t,l])=>{mine.add(t.toLowerCase());mine.add(l.toLowerCase())});
   app.querySelectorAll(':scope>.tabs,:scope>.st-toolbar').forEach(row=>{const bs=[...row.querySelectorAll(':scope>button')];let hid=0;bs.forEach(b=>{const k=b.textContent.trim().toLowerCase();if(mine.has(k)||mine.has(AL[k]||'\u0000')){b.style.display='none';hid++}});if(bs.length&&hid===bs.length)row.style.display='none'});
  }
+window.mnState={item:curItem?curItem.label:null,group:curItem?curItem.g:null,sel:sel||''};
  ensureSearch();
 }
 function ensureSearch(){
@@ -3948,6 +3950,7 @@ function ensureSearch(){
   Object.keys(SYN).forEach(k=>{if(k.includes(q)||q.includes(k))add(SYN[k])});
   return out.slice(0,8)};
  const show=()=>{res.replaceChildren(...hits.map((l,i)=>{const b=document.createElement('button');b.type='button';b.textContent=l;if(i===idx)b.className='on';b.onclick=()=>go(l);return b}));if(inp.value&&!hits.length){const n=document.createElement('small');n.style.cssText='padding:4px 10px;opacity:.6';n.textContent='No page matches';res.appendChild(n)}};
+window.mnFind=find;window.mnGo=go;
  inp.addEventListener('input',()=>{hits=find(inp.value);idx=0;show()});
  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){idx=Math.min(idx+1,hits.length-1);show();e.preventDefault()}else if(e.key==='ArrowUp'){idx=Math.max(idx-1,0);show();e.preventDefault()}else if(e.key==='Enter'&&hits[idx])go(hits[idx]);else if(e.key==='Escape'){inp.value='';hits=[];show();inp.blur()}});
  document.addEventListener('keydown',e=>{const t=e.target;if(/INPUT|TEXTAREA|SELECT/.test(t.tagName)||t.isContentEditable)return;if(e.key==='/'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')){e.preventDefault();const as=document.querySelector('aside');const was=as.classList.contains('shell-open');if(!was){as.classList.add('shell-open');inp.addEventListener('blur',()=>as.classList.remove('shell-open'),{once:true})}inp.focus()}});
@@ -4442,13 +4445,11 @@ function tl2(t){try{return plTime(t)||t}catch(x){return t}}
 const BGS=[['orbs','Orbs'],['waves','Waves'],['bokeh','Bokeh'],['ribbons','Ribbons'],['plain','Plain']];
 window.auBg=v=>{ext().ui??={};ext().ui.auBg=v;save();render()};
 window.auStyle=k=>{ext().ui??={};const u=ext().ui;S.theme=k==='aurora'?(u.lastAurora||'Aurora Midnight'):(u.lastClassic||'Biro');save();render()};
+const isTH=()=>false;
 function styleSwitch(){
- const g=document.querySelector('.theme-gallery');if(!g)return;const au=isAu();ext().ui??={};
- if(au)ext().ui.lastAurora=S.theme;else ext().ui.lastClassic=S.theme;
- g.querySelectorAll('.theme-option').forEach(b=>{const a=/^\s*Aurora/.test(b.textContent);b.style.display=(a===au)?'':'none'});
- let w=document.getElementById('auStyle');
- if(!w){w=document.createElement('div');w.id='auStyle';g.before(w)}
- const h='<div class="row" style="display:flex;gap:8px;margin:6px 0 14px"><button type="button" aria-pressed="'+au+'" onclick="auStyle(\'aurora\')">Aurora</button><button type="button" aria-pressed="'+!au+'" onclick="auStyle(\'classic\')">Classic</button></div>';if(w.dataset.h!==h){w.dataset.h=h;w.innerHTML=h}}
+ const g=document.querySelector('.theme-gallery');if(!g)return;
+ g.querySelectorAll('.theme-option').forEach(b=>{b.style.display=/^\s*(Aurora|TeacherHub|Sunroom)/.test(b.textContent)?'none':''});
+ document.getElementById('auStyle')?.remove()}
 function paint(){
  const b=document.body;
  try{styleSwitch()}catch(x){}
@@ -4609,6 +4610,143 @@ function extras(){
 }
 const _r=render;render=function(){_r();try{if(isAu()){schedule();extras()}else{['auBars','auJot','auBadge'].forEach(i=>document.getElementById(i)?.remove())}}catch(x){console.warn('aurora2',x)}};
 setInterval(()=>{try{if(isAu()&&!document.hidden){schedule();extras()}}catch(x){}},20000);
+})();
+
+</script>
+<script id="mod-aurora3">
+/* Aurora extras: "Behind? Adjust today", "Now" tag + subject edge on planner lessons, old-theme cleanup */
+(function(){
+'use strict';
+const st=document.createElement('style');
+st.textContent=`
+html body.hub3 #app .au-next .au-behind{margin-top:8px;font-size:12.5px;padding:5px 12px;border-radius:99px;border:0;cursor:pointer;background:color-mix(in srgb,currentColor 14%,transparent);color:inherit;display:block}
+html body.hub3 #app .pl-lesson{border-left:4px solid var(--lesson-colour,var(--accent))}
+html body.hub3 #app .pl-lesson.au-now{box-shadow:0 0 0 2px var(--accent);position:relative}
+html body.hub3 #app .pl-lesson.au-now::after{content:"Now";position:absolute;top:8px;right:10px;font-size:11px;font-weight:700;background:var(--accent);color:#fff;border-radius:99px;padding:2px 9px}
+`;
+document.head.appendChild(st);
+const BRK=/^(recess|lunch|break)$/i,m=t=>{const x=/^(\d{1,2}):(\d\d)$/.exec(t||'');return x?+x[1]*60+ +x[2]:null};
+function mark(){
+ try{
+  const d=new Date(),ds=dateISO(d),nm=d.getHours()*60+d.getMinutes();
+  document.querySelectorAll('.pl-lesson.au-now').forEach(x=>x.classList.remove('au-now'));
+  plRows(ds).forEach(l=>{const a=m(l.start),b=m(l.end);if(a!=null&&b!=null&&nm>=a&&nm<b&&!BRK.test(l.subject||l.name||''))document.querySelectorAll('.pl-lesson[data-st-date="'+ds+'"][data-st-id="'+l.id+'"]').forEach(x=>x.classList.add('au-now'))});
+  const nx=document.querySelector('#auHero .au-next>div');
+  if(nx&&!nx.querySelector('.au-behind')){const b=document.createElement('button');b.type='button';b.className='au-behind';b.textContent='Behind? Adjust today';b.onclick=()=>{stDate=dateISO(new Date());stPlanner('day')};nx.appendChild(b)}
+ }catch(x){}}
+const _r=render;
+render=function(){try{if(/^(Aurora|Sunroom|TeacherHub)/.test(S.theme||'')){const u=(ext().ui??={});S.theme=(u.lastClassic&&!/^(Aurora|Sunroom|TeacherHub)/.test(u.lastClassic))?u.lastClassic:'Biro';save()}}catch(x){}_r();mark()};
+setInterval(()=>{try{if(!document.hidden)mark()}catch(x){}},60000);
+})();
+
+</script>
+<script id="mod-classic">
+/* Classic extras: Now/Next + Behind, day progress, to-dos, lesson ticks, quick-add "+", phone tools button, polish */
+(function(){
+'use strict';
+const BRK=/^(recess|lunch|break)$/i,mm=t=>{const x=/^(\d{1,2}):(\d\d)$/.exec(t||'');return x?+x[1]*60+ +x[2]:null};
+const CHECK='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ui=()=>{ext().ui??={};ext().ui.ticks??={};return ext().ui};
+const jots=()=>(ext().jots??=[]);
+const $=id=>document.getElementById(id);
+const hm=m=>{const h=Math.floor(m/60),x=String(m%60).padStart(2,'0');return (h%12||12)+':'+x+(h<12?'am':'pm')};
+const st=document.createElement('style');
+st.textContent=`
+#clToday{margin:0 0 16px;padding:16px 18px}
+#clToday .cl-next{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:16px}
+#clToday .cl-next b{font-weight:800}
+#clToday .cl-next button,#clToday .cl-hide{font-size:12.5px;padding:5px 12px;border-radius:99px;border:1px solid var(--line,#ddd);background:transparent;color:inherit;cursor:pointer}
+#clToday .cl-bar{height:8px;border-radius:99px;background:color-mix(in srgb,currentColor 12%,transparent);margin:12px 0 4px;overflow:hidden}
+#clToday .cl-bar i{display:block;height:100%;background:var(--accent,#3b5bdb);border-radius:99px;transition:width .4s}
+#clToday small{opacity:.7}
+#clToday ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+#clToday li{display:flex;align-items:center;gap:10px;padding:6px 2px}
+#clToday li.done span{text-decoration:line-through;opacity:.5}
+#clToday li span{flex:1;overflow-wrap:anywhere}
+#clToday .cl-t,.cl-tick{width:24px!important;border-radius:50%!important;padding:0!important;min-width:0!important;height:24px!important;min-height:0!important;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 35%,transparent);background:transparent;display:grid;place-items:center;padding:0;cursor:pointer;color:#fff;flex:none}
+#clToday li.done .cl-t,.cl-ticked .cl-tick{background:var(--accent,#3b5bdb);border-color:var(--accent,#3b5bdb)}
+.cl-tick svg{opacity:0}.cl-ticked .cl-tick svg,#clToday li.done .cl-t svg{opacity:1}
+#clToday .cl-x{background:none;border:0;color:inherit;opacity:.45;cursor:pointer;font-size:18px}
+.cl-ticked .dx-pill{opacity:.55}
+.cl-donebar{margin:8px 0 0;font-size:12.5px;padding:5px 12px;border-radius:99px;border:1px solid var(--line,#ddd);background:transparent;color:inherit;cursor:pointer}
+#clFab{position:fixed;right:18px;bottom:18px;z-index:60;width:54px;height:54px;border-radius:50%;border:0;background:var(--accent,#3b5bdb);color:#fff;font-size:28px;line-height:1;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer;display:grid;place-items:center;padding:0}
+#clQuick{position:fixed;right:18px;bottom:84px;z-index:60;width:min(340px,calc(100vw - 36px));background:var(--panel,#fff);color:var(--ink,#111);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:12px;display:none}
+#clQuick.open{display:block}
+#clQuick form{display:flex;gap:8px}#clQuick input{flex:1;min-width:0}
+body.board #clFab,body.board #clQuick{display:none}
+html body.hub3 #app .pl-lesson.au-now{animation:clpulse 2.4s ease-in-out infinite}
+@keyframes clpulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 30%,transparent)}}
+#clTools{display:none}
+@media(max-width:1080px){#atlasBar{flex-wrap:wrap!important;overflow:visible!important;gap:4px 8px}}
+@media(max-width:760px){.mn-tabs{flex-wrap:wrap!important;overflow:visible!important}#app .quicklinks{flex-wrap:wrap!important;overflow:visible!important}#app .quicklinks>*{max-width:100%;min-width:0}}
+@media(max-width:760px){
+ #atlasBar{display:none!important}
+ body.cl-tools #atlasBar{display:flex!important;flex-wrap:wrap;gap:6px;position:fixed;left:10px;right:10px;bottom:126px;z-index:59;background:var(--panel,#fff);color:var(--ink,#111);border-radius:14px;padding:10px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+ #clTools{display:grid;position:fixed;left:14px;bottom:78px;z-index:60;width:38px;height:38px;border-radius:50%;border:1px solid var(--line,#ccc);background:var(--panel,#fff);color:var(--ink,#111);place-items:center;padding:0;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+ #clFab{bottom:78px}#clQuick{bottom:144px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes clin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+ #app.cl-enter>*{animation:clin .26s ease both}
+ button:active{transform:scale(.97)}
+}
+:focus-visible{outline:2px solid var(--accent,#3b5bdb)!important;outline-offset:2px}
+#app p.muted:only-child{padding:16px 4px}
+`;
+document.head.appendChild(st);
+window.clAdd=f=>{const i=f.querySelector('input'),t=i.value.trim();if(!t)return false;jots().unshift({id:uid(),t,done:false});i.value='';save();$('clQuick').classList.remove('open');render();return false};
+window.clTodo=id=>{const j=jots().find(x=>x.id===id);if(j){j.done=!j.done;save();render()}};
+window.clDel=id=>{ext().jots=jots().filter(x=>x.id!==id);save();render()};
+window.clHide=()=>{const u=ui();u.hideDone=!u.hideDone;save();render()};
+function rowsToday(){let r=[];try{r=plRows(dateISO(new Date()))}catch(x){}return r}
+function today(){
+ const root=$('dxRoot');let c=$('clToday');
+ if(!root||document.body.classList.contains('board')||!document.querySelector('#app>.hero')){c&&c.remove();return}
+ const d=new Date(),ds=dateISO(d),nm=d.getHours()*60+d.getMinutes(),u=ui();
+ const real=rowsToday().filter(l=>!BRK.test(l.subject||l.name||'')).map(l=>({id:l.id,n:l.subject||l.name,a:mm(l.start),b:mm(l.end)}));
+ const timed=real.filter(l=>l.a!=null&&l.b!=null).sort((x,y)=>x.a-y.a);
+ const cur=timed.find(l=>nm>=l.a&&nm<l.b),nxt=timed.find(l=>l.a>nm);
+ let line='';
+ if(cur)line=`<b>Now:</b> ${e(cur.n)} · until ${hm(cur.b)}`;
+ else if(nxt){const w=nxt.a-nm;line=`<b>Next:</b> ${e(nxt.n)} at ${hm(nxt.a)} · in ${w<60?w+' min':Math.floor(w/60)+' h '+(w%60)+' min'}`}
+ else if(timed.length)line='<b>Done for today.</b> Nice work.';
+ const nT=real.filter(l=>u.ticks[ds+':'+l.id]).length,J=jots(),nJ=J.filter(j=>j.done).length;
+ const tot=real.length+J.length,done=nT+nJ,pct=tot?Math.round(done/100*100/tot*100)/100:0;
+ const p=tot?Math.round(done/tot*100):0;
+ const list=J.filter(j=>!(u.hideDone&&j.done)).map(j=>`<li class="${j.done?'done':''}"><button type="button" class="cl-t" aria-label="Toggle done" onclick="clTodo('${j.id}')">${CHECK}</button><span>${e(j.t)}</span><button type="button" class="cl-x" aria-label="Delete" onclick="clDel('${j.id}')">×</button></li>`).join('');
+ const h=`${line?`<div class="cl-next"><span>${line}</span><button type="button" onclick="stDate=dateISO(new Date());stPlanner('day')">Behind? Adjust today</button></div>`:''}<div class="cl-bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div><small>${done} of ${tot} done today</small>${J.length?`<ul>${list}</ul>${nJ?`<button type="button" class="cl-hide" onclick="clHide()" style="margin-top:8px">${u.hideDone?'Show':'Hide'} done (${nJ})</button>`:''}`:''}`;
+ if(!c){c=document.createElement('section');c.id='clToday';c.className='card';document.querySelector('#app>.hero').after(c)}
+ if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}
+}
+function schedule(){
+ const list=document.querySelector('.dx-sched .dx-list');if(!list)return;
+ const ds=dateISO(new Date()),u=ui();let n=0;
+ list.querySelectorAll('.dx-row').forEach(r=>{
+  const pill=r.querySelector('.dx-pill');if(!pill||r.classList.contains('dx-brk'))return;
+  const m=/plOpen\("[^"]*","([^"]*)"\)/.exec((pill.getAttribute('onclick')||'').replace(/&quot;/g,'"'));const id=m&&m[1];if(!id)return;
+  if(!r.querySelector('.cl-tick')){const b=document.createElement('button');b.type='button';b.className='cl-tick';b.setAttribute('aria-label','Mark done');b.innerHTML=CHECK;b.onclick=()=>{const k=ds+':'+id;if(u.ticks[k])delete u.ticks[k];else u.ticks[k]=1;save();render()};r.appendChild(b)}
+  const on=!!u.ticks[ds+':'+id];r.classList.toggle('cl-ticked',on);if(on)n++;r.style.display=(on&&u.hideDone)?'none':'';
+  r.style.display===''||0;
+ });
+ let d=list.querySelector('.cl-donebar');if(!d){d=document.createElement('button');d.type='button';d.className='cl-donebar';d.onclick=clHide;list.appendChild(d)}
+ d.textContent=(u.hideDone?'Show':'Hide')+' done ('+n+')';d.style.display=n?'':'none';
+}
+function chrome(){
+ if(!$('clFab')){
+  const f=document.createElement('button');f.id='clFab';f.type='button';f.setAttribute('aria-label','Quick add');f.textContent='+';
+  const q=document.createElement('div');q.id='clQuick';q.innerHTML='<form onsubmit="return clAdd(this)"><input type="text" placeholder="Quick add a to-do…" aria-label="Quick add a to-do"><button type="submit" class="primary">Add</button></form>';
+  f.onclick=()=>{q.classList.toggle('open');if(q.classList.contains('open'))q.querySelector('input').focus()};
+  document.body.append(f,q);
+  const t=document.createElement('button');t.id='clTools';t.type='button';t.setAttribute('aria-label','Tools');t.textContent='⋯';t.onclick=()=>document.body.classList.toggle('cl-tools');document.body.appendChild(t)}
+}
+function nowTag(){
+ try{const d=new Date(),ds=dateISO(d),nm=d.getHours()*60+d.getMinutes();document.querySelectorAll('.pl-lesson.au-now').forEach(x=>x.classList.remove('au-now'));
+  rowsToday().forEach(l=>{const a=mm(l.start),b=mm(l.end);if(a!=null&&b!=null&&nm>=a&&nm<b&&!BRK.test(l.subject||l.name||''))document.querySelectorAll('.pl-lesson[data-st-date="'+ds+'"][data-st-id="'+l.id+'"]').forEach(x=>x.classList.add('au-now'))})}catch(x){}}
+let last=null;
+const _r=render;
+render=function(){const key=(window.mnState&&mnState.item)||page;_r();
+ try{chrome();today();schedule();nowTag();if(key!==last){last=key;const a=$('app');if(a){a.classList.add('cl-enter');setTimeout(()=>a.classList.remove('cl-enter'),400)}}}catch(x){console.warn('classic',x)}};
+setInterval(()=>{try{if(!document.hidden){today();nowTag()}}catch(x){}},60000);
 })();
 
 </script>
