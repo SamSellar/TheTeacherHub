@@ -2892,7 +2892,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.14.1',SCHEMA=3;
+const APP_VERSION='3.16.0',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
@@ -3107,8 +3107,8 @@ const _r=render;render=function(){try{if(S.theme==='Botanical'&&!ext().uiTheme3)
  const _c=plCard;
  plCard=function(l,ds){
   let h=_c(l,ds);const a=tmin(l.start),b=tmin(l.end);
-  if(a!=null&&b!=null&&b>a){const k=Math.round((b-a)/50);
-   if(k>=2)h=h.replace('<article ','<article data-k="'+k+'" ').replace('style="','style="min-height:calc('+k+' * 53px + '+(k-1)+' * 7px);')}
+  if(a!=null&&b!=null&&b>a){const k=Math.max(1,Math.round((b-a)/50));
+   h=h.replace('<article ','<article data-k="'+k+'" ').replace('style="','style="min-height:'+(k*104+(k-1)*10)+'px;')}
   return h};
 })();
 
@@ -4445,14 +4445,14 @@ function tl2(t){try{return plTime(t)||t}catch(x){return t}}
 const BGS=[['orbs','Orbs'],['waves','Waves'],['bokeh','Bokeh'],['ribbons','Ribbons'],['plain','Plain']];
 window.auBg=v=>{ext().ui??={};ext().ui.auBg=v;save();render()};
 window.auStyle=k=>{ext().ui??={};const u=ext().ui;S.theme=k==='aurora'?(u.lastAurora||'Aurora Midnight'):(u.lastClassic||'Biro');save();render()};
-const isTH=()=>document.body.dataset.theme==='TeacherHub';
+const isTH=()=>document.body.dataset.theme==='Sunroom';
 function styleSwitch(){
  const g=document.querySelector('.theme-gallery');if(!g)return;const au=isAu(),th=isTH();ext().ui??={};
  if(au)ext().ui.lastAurora=S.theme;else if(!th)ext().ui.lastClassic=S.theme;
- g.querySelectorAll('.theme-option').forEach(b=>{const a=/^\s*Aurora/.test(b.textContent),t=/^\s*TeacherHub/.test(b.textContent);b.style.display=th?'none':(t?'none':((a===au)?'':'none'))});
+ g.querySelectorAll('.theme-option').forEach(b=>{const a=/^\s*Aurora/.test(b.textContent),t=/^\s*(TeacherHub|Sunroom)/.test(b.textContent);b.style.display=th?'none':(t?'none':((a===au)?'':'none'))});
  let w=document.getElementById('auStyle');
  if(!w){w=document.createElement('div');w.id='auStyle';g.before(w)}
- const h='<div class="row" style="display:flex;gap:8px;margin:6px 0 14px;flex-wrap:wrap"><button type="button" aria-pressed="'+th+'" onclick="auStyle(\'th\')">TeacherHub</button><button type="button" aria-pressed="'+au+'" onclick="auStyle(\'aurora\')">Aurora</button><button type="button" aria-pressed="'+(!au&&!th)+'" onclick="auStyle(\'classic\')">Classic</button></div>';if(w.dataset.h!==h){w.dataset.h=h;w.innerHTML=h}}
+ const h='<div class="row" style="display:flex;gap:8px;margin:6px 0 14px;flex-wrap:wrap"><button type="button" aria-pressed="'+th+'" onclick="auStyle(\'th\')">Sunroom</button><button type="button" aria-pressed="'+au+'" onclick="auStyle(\'aurora\')">Aurora</button><button type="button" aria-pressed="'+(!au&&!th)+'" onclick="auStyle(\'classic\')">Classic</button></div>';if(w.dataset.h!==h){w.dataset.h=h;w.innerHTML=h}}
 function paint(){
  const b=document.body;
  try{styleSwitch()}catch(x){}
@@ -4621,7 +4621,7 @@ setInterval(()=>{try{if(isAu()&&!document.hidden){schedule();extras()}}catch(x){
    Presentation only. Data lives in the same stores as before (ext().ui, ext().jots). Aurora and Classic remain available. */
 (function(){
 'use strict';
-const NAME='TeacherHub';
+const NAME='Sunroom';
 if(typeof hubThemes!=='undefined'&&!hubThemes.some(x=>x[0]===NAME))hubThemes.splice(3,0,[NAME,'Warm cream, rounded type, top menu','#f4efe8','#fffdf9','#1d1a16','#8c8378','#d9773a','#ebe3d8','#ede6dc','#1d1a16','#fffdf9','#d9773a']);
 const sel=`html body.hub3.hub3.hub3[data-theme="${NAME}"]`;
 const dk=`${sel}.th2-dark`;
@@ -4663,7 +4663,15 @@ ${sel} .pl-lesson{background:var(--bg2);border-radius:14px}
 ${sel} .dx-row.dx-cur .dx-pill{background:color-mix(in srgb,var(--accent) 14%,transparent)!important}
 ${sel} main::before,${sel} #app::before,${sel} main>div::before,${sel} #app>div::before{display:none!important}
 ${sel}.th2-today #app>.hero>div:first-child{display:none}
-${sel}.th2-today #app>.hero{justify-content:flex-end}
+${sel}.th2-today #app>.hero{justify-content:flex-end;margin:0 0 10px!important}
+${sel}.th2-today #app>.hero .dx-clock,${sel}.th2-today #app>.hero [class*=clock]{display:none!important}
+${sel}.th2-today .dx-plan *:not(button):not(svg):not(path):not(i){color:var(--ink)}
+${sel} .dx-plan h3,${sel} .dx-plan h2,${sel} .dx-plan h4{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+${sel}.th2-today .dx-plan p,${sel}.th2-today .dx-plan small{color:var(--muted)}
+@media(min-width:761px){${sel}.th2-today #app>.hero{margin:-54px 0 14px!important;position:relative;z-index:2}}
+${sel} .th2-time{display:flex;align-items:baseline;gap:8px;margin:0 0 14px}
+${sel} .th2-time b{font-size:22px;font-weight:600;color:var(--accent);letter-spacing:-.01em}
+${sel} .th2-time span{font-size:13px;color:var(--muted)}
 ${sel} .dx-plan{background:var(--card)!important}
 ${sel} .dx-plan,${sel} .dx-plan h2,${sel} .dx-plan h3,${sel} .dx-plan p,${sel} .dx-plan b,${sel} .dx-plan strong,${sel} .dx-plan small{color:var(--ink)!important}
 /* top bar */
@@ -4778,6 +4786,56 @@ ${sel} #app .split-table colgroup,${sel} #app .ap-rules thead,${sel} #app .scrol
 ${sel} #app .scroll td,${sel} #app .split-table td,${sel} #app .ap-rules td,${sel} #app .scroll tbody,${sel} #app .scroll tr,${sel} #app .split-table tr,${sel} #app .split-table tbody{display:block;width:100%!important;min-width:0!important;box-sizing:border-box}
 }
 @media(max-width:760px){${sel} #app .hub-seat-free-wrap{zoom:.62}${sel} #app .hub-seat-free-wrap *{max-width:none}}
+${sel} #th2Add.show:not(.open):not(:focus-within){left:auto;right:22px;transform:none;width:56px;height:56px;padding:0;justify-content:center;cursor:pointer}
+${sel} #th2Add.show:not(.open):not(:focus-within)>:not(svg){display:none}
+${sel} #th2Add.show:not(.open):not(:focus-within) svg{width:24px;height:24px}
+${sel} .th2-next{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px;font-size:15px;color:var(--ink2)}
+${sel} .th2-next b{color:var(--ink);font-weight:600}
+${sel} .th2-next button{font-size:13px;padding:6px 14px;border-radius:99px;background:var(--bg2);color:var(--ink);border:0;cursor:pointer}
+${sel} #app .pl-lesson{border-left:4px solid var(--lesson-colour,var(--accent))!important}
+${sel} #app .pl-lesson.th2-now{box-shadow:0 0 0 2px var(--accent),var(--shadow)!important;position:relative}
+${sel} #app .pl-lesson.th2-now::after{content:"Now";position:absolute;top:8px;right:10px;font-size:11px;font-weight:600;background:var(--accent);color:#fff;border-radius:99px;padding:2px 9px}
+${sel} .th2-toolsbtn{display:none}
+@media(prefers-reduced-motion:no-preference){
+@keyframes th2in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+${sel} #app.th2-enter>*{animation:th2in .28s ease both}
+${sel} button,${sel} .th2-day{transition:transform .12s ease,background-color .15s ease,box-shadow .15s ease}
+${sel} button:active{transform:scale(.96)}
+}
+@media(min-width:1081px){${sel} #app .scroll{overflow-x:clip!important}}
+${sel} #app .scroll>table{max-width:100%}
+${sel} :focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px;border-radius:inherit}
+${sel} #app .muted:only-child,${sel} #app p.muted:first-child:last-child{padding:18px 4px}
+@media(max-width:760px){
+${sel} .th2-toolsbtn{display:grid}
+${sel} #atlasBar{display:none!important}
+${sel}.th2-tools #atlasBar{display:flex!important}
+${sel} #th2Add.show:not(.open):not(:focus-within){bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+${sel}[data-th2p="ocean"]{--bg:#eef3f6;--bg2:#e1eaf0;--panel:#fcfeff;--card:#fcfeff;--soft:#e1eaf0;--line:#dbe5ec;--accent:#2f7fb5;--trim:#2f7fb5;--sage:#5aa6a0}
+${dk}[data-th2p="ocean"]{--bg:#0f1519;--bg2:#161d23;--panel:#1b242b;--card:#1b242b;--soft:#161d23;--line:#2a363f}
+${sel}[data-th2p="forest"]{--bg:#eef3ec;--bg2:#e1eadd;--panel:#fbfef9;--card:#fbfef9;--soft:#e1eadd;--line:#dde7d8;--accent:#3f8a5a;--trim:#3f8a5a;--sage:#c98f3a}
+${dk}[data-th2p="forest"]{--bg:#10150f;--bg2:#171d16;--panel:#1c241b;--card:#1c241b;--soft:#171d16;--line:#2b3629}
+${sel}[data-th2p="plum"]{--bg:#f3eef5;--bg2:#e9e0ee;--panel:#fefcff;--card:#fefcff;--soft:#e9e0ee;--line:#e4dae9;--accent:#8a4fb0;--trim:#8a4fb0;--sage:#d98aa5}
+${dk}[data-th2p="plum"]{--bg:#150f18;--bg2:#1c1620;--panel:#211a26;--card:#211a26;--soft:#1c1620;--line:#32293a}
+${sel}[data-th2p="rose"]{--bg:#f8eeee;--bg2:#f1e1e1;--panel:#fffcfc;--card:#fffcfc;--soft:#f1e1e1;--line:#efdede;--accent:#d9576b;--trim:#d9576b;--sage:#e0a24a}
+${dk}[data-th2p="rose"]{--bg:#181010;--bg2:#201616;--panel:#261a1a;--card:#261a1a;--soft:#201616;--line:#382828}
+${sel}[data-th2p="gold"]{--bg:#f6f1e4;--bg2:#eee6d0;--panel:#fffdf5;--card:#fffdf5;--soft:#eee6d0;--line:#eae1c8;--accent:#c9922a;--trim:#c9922a;--sage:#6f9a8c}
+${dk}[data-th2p="gold"]{--bg:#16130a;--bg2:#1e1a0f;--panel:#241f13;--card:#241f13;--soft:#1e1a0f;--line:#352f1d}
+${sel}[data-th2p="slate"]{--bg:#eceef1;--bg2:#e0e4e9;--panel:#fdfdfe;--card:#fdfdfe;--soft:#e0e4e9;--line:#dadfe5;--accent:#4a5d78;--trim:#4a5d78;--sage:#7d9bb0}
+${dk}[data-th2p="slate"]{--bg:#101216;--bg2:#171a20;--panel:#1c2027;--card:#1c2027;--soft:#171a20;--line:#2b313b}
+${sel}[data-th2c="1"][data-th2g="Class"]{--accent:#3f86c8;--trim:#3f86c8}
+${sel}[data-th2c="1"][data-th2g="Plan"]{--accent:#3f9a68;--trim:#3f9a68}
+${sel}[data-th2c="1"][data-th2g="Resources"]{--accent:#9a62c4;--trim:#9a62c4}
+${sel} .th2-groups button[data-g="Class"].on{background:#3f86c8!important;color:#fff!important}
+${sel} .th2-groups button[data-g="Plan"].on{background:#3f9a68!important;color:#fff!important}
+${sel} .th2-groups button[data-g="Resources"].on{background:#9a62c4!important;color:#fff!important}
+${sel}[data-th2c="1"] .th2-groups button[data-g="Day"].on{background:var(--accent)!important;color:#fff!important}
+${sel}[data-th2c="1"] .th2-groups button:not(.on) svg{color:var(--gc)}
+${sel}[data-th2c="1"] .th2-groups button[data-g="Day"]{--gc:#d9773a}${sel}[data-th2c="1"] .th2-groups button[data-g="Class"]{--gc:#3f86c8}${sel}[data-th2c="1"] .th2-groups button[data-g="Plan"]{--gc:#3f9a68}${sel}[data-th2c="1"] .th2-groups button[data-g="Resources"]{--gc:#9a62c4}
+${sel}[data-th2c="1"] .th2-week .th2-day.on{background:var(--accent)!important;color:#fff!important}
+${sel} .th2-sw{display:flex;gap:8px;flex-wrap:wrap}${sel} .th2-sw button{width:28px;height:28px;border-radius:50%!important;padding:0!important;border:2px solid transparent!important;box-shadow:0 0 0 1px var(--line)}
+${sel} .th2-sw button.on{border-color:var(--ink)!important}
 @media(max-width:1080px){${sel} .th2-date{display:none}${sel} .th2-groups button{padding:8px 12px}}
 @media(max-width:760px){
  ${sel} main{padding:0 16px 150px!important}
@@ -4837,11 +4895,11 @@ function shell(){
  const grp=GROUPS.map(([g])=>`<button type="button" class="${a.g===g?'on':''}" data-g="${g}">${ic(g)}${g}</button>`).join('');
  const cur=GROUPS.find(x=>x[0]===a.g);
  const sub=cur?cur[1].map(t=>`<button type="button" class="${a.t===t[0]?'on':''}" data-o="${e(t[2])}">${e(t[0])}</button>`).join(''):`<button type="button" class="on">${e(st.item||'Settings')}</button>`;
- const h=`<div class="th2-wrap"><div class="th2-row"><div class="th2-brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="3" width="20" height="6" rx="2" fill="#d9773a"/><rect x="3" y="10" width="20" height="6" rx="2" fill="#e39a98"/><rect x="3" y="17" width="20" height="6" rx="2" fill="#7fa36b"/></svg><span>The Teacher Hub</span><i>${e(String(window.HUB_VERSION||'3').split('.').slice(0,2).join('.'))}</i></div><nav class="th2-groups" aria-label="Sections">${grp}</nav><div class="th2-right"><span class="th2-date">${e(dateStr())}</span><button type="button" class="th2-icon" id="th2Plus" aria-label="Search pages (Ctrl K)" title="Search pages">+</button><button type="button" class="th2-icon th2-av" id="th2Av" aria-label="Settings and appearance">${e(initial())}</button></div></div><div class="th2-sub">${sub}</div></div>`;
+ const h=`<div class="th2-wrap"><div class="th2-row"><div class="th2-brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="3" width="20" height="6" rx="2" fill="#d9773a"/><rect x="3" y="10" width="20" height="6" rx="2" fill="#e39a98"/><rect x="3" y="17" width="20" height="6" rx="2" fill="#7fa36b"/></svg><span>The Teacher Hub</span></div><nav class="th2-groups" aria-label="Sections">${grp}</nav><div class="th2-right"><span class="th2-date">${e(dateStr())}</span><button type="button" class="th2-icon th2-toolsbtn" id="th2Tools" aria-label="Tools" title="Tools">⋯</button><button type="button" class="th2-icon" id="th2Plus" aria-label="Search pages (Ctrl K)" title="Search pages">+</button><button type="button" class="th2-icon th2-av" id="th2Av" aria-label="Settings and appearance">${e(initial())}</button></div></div><div class="th2-sub">${sub}</div></div>`;
  if(top.dataset.h!==h){top.dataset.h=h;top.innerHTML=h;
   top.querySelectorAll('.th2-groups button').forEach(b=>b.onclick=()=>{const g=GROUPS.find(x=>x[0]===b.dataset.g);if(g)mnOpen(g[1][0][2])});
   top.querySelectorAll('.th2-sub button[data-o]').forEach(b=>b.onclick=()=>mnOpen(b.dataset.o));
-  $('th2Plus').onclick=openQ;$('th2Av').onclick=e2=>{e2.stopPropagation();toggleMenu()}}
+  $('th2Plus').onclick=openQ;$('th2Tools').onclick=()=>document.body.classList.toggle('th2-tools');$('th2Av').onclick=e2=>{e2.stopPropagation();toggleMenu()}}
  // phone tab bar
  let tb=$('th2Tabs');if(!tb){tb=document.createElement('nav');tb.id='th2Tabs';tb.setAttribute('aria-label','Sections');document.body.appendChild(tb)}
  const th=GROUPS.map(([g])=>`<button type="button" class="${a.g===g?'on':''}" data-g="${g}">${ic(g)}<span>${g}</span></button>`).join('');
@@ -4850,8 +4908,10 @@ function shell(){
 function toggleMenu(force){
  let m=$('th2Menu');if(!m){m=document.createElement('div');m.id='th2Menu';m.setAttribute('role','dialog');m.setAttribute('aria-label','Settings and appearance');document.body.appendChild(m);document.addEventListener('click',ev=>{if(m.classList.contains('open')&&!m.contains(ev.target)&&ev.target.id!=='th2Av')m.classList.remove('open')})}
  const md=mode();
- m.innerHTML=`<button class="th2-link" data-o="General, year level & appearance">Class & settings</button><button class="th2-link" data-o="Backup & recovery">Backup & privacy</button><h4>Look</h4><div class="th2-opts"><button data-look="th" class="on">TeacherHub</button><button data-look="aurora">Aurora</button><button data-look="classic">Classic</button></div><h4>Colour mode</h4><div class="th2-opts">${['auto','light','dark'].map(x=>`<button data-m="${x}" class="${md===x?'on':''}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>`;
+ m.innerHTML=`<button class="th2-link" data-o="General, year level & appearance">Class & settings</button><button class="th2-link" data-o="Backup & recovery">Backup & privacy</button><h4>Look</h4><div class="th2-opts"><button data-look="th" class="on">Sunroom</button><button data-look="aurora">Aurora</button><button data-look="classic">Classic</button></div><h4>Colour</h4><div class="th2-sw">${Object.entries(PAL).map(([k,v])=>`<button type="button" data-p="${k}" title="${k[0].toUpperCase()+k.slice(1)}" aria-label="${k}" class="${(ext().ui.palette||'terracotta')===k?'on':''}" style="background:${v}"></button>`).join('')}</div><div class="th2-opts" style="margin-top:8px"><button data-sec class="${ext().ui.bySection===false?'':'on'}">Colour by section</button></div><h4>Colour mode</h4><div class="th2-opts">${['auto','light','dark'].map(x=>`<button data-m="${x}" class="${md===x?'on':''}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>`;
  m.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{m.classList.remove('open');mnOpen(b.dataset.o)});
+ m.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ext().ui.palette=b.dataset.p;save();apply();toggleMenu(true)});
+ m.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{ext().ui.bySection=ext().ui.bySection===false;save();apply();toggleMenu(true)});
  m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ext().ui.mode=b.dataset.m;save();apply();toggleMenu(true)});
  m.querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>{m.classList.remove('open');auStyle(b.dataset.look==='th'?'th':b.dataset.look)});
  if(force===true)m.classList.add('open');else m.classList.toggle('open');
@@ -4888,7 +4948,13 @@ function today(){
  let term='';try{const i=schoolDay(d);term=i.term?`Term ${i.term} · Week ${i.week}`:(i.kind||'')}catch(x){}
  const hr=d.getHours(),g=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
  const nm=(S.teacher||'').trim().split(/\s+/).slice(-1)[0];
- const hh=`<div><h2>${g}${nm?', '+e(nm):''}</h2><div class="d">${e(d.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</div>${term?`<span class="th2-chip"><i></i>${e(term)}</span>`:''}</div><div class="th2-hr"><div><div class="th2-pct">${pct}%</div><div class="th2-ps">${done} of ${total} done</div><div class="th2-leg"><span><i style="background:var(--accent)"></i>Lessons</span><span>${dayStats.n}/${dayStats.tot}</span><span><i style="background:var(--sage)"></i>To-do</span><span>${dn}/${jots().length}</span></div></div></div>`;
+ const tm=d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'}).replace(/\s/g,' ').toLowerCase();let tz='Adelaide';try{tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||'').split('/').pop().replace(/_/g,' ')||tz}catch(x){}
+ const mins=t=>{const x=/^(\d{1,2}):(\d\d)$/.exec(t||'');return x?+x[1]*60+ +x[2]:null};
+ let nx='';try{const nowm=d.getHours()*60+d.getMinutes();const rs=plRows(ds).filter(l=>!BRK.test(l.subject||l.name||'')).map(l=>({n:l.subject||l.name,a:mins(l.start),b:mins(l.end)})).filter(l=>l.a!=null&&l.b!=null).sort((x,y)=>x.a-y.a);
+  const cur=rs.find(l=>nowm>=l.a&&nowm<l.b),nxt=rs.find(l=>l.a>nowm);const hm=m=>{const h=Math.floor(m/60),mm=String(m%60).padStart(2,'0');return (h%12||12)+':'+mm+(h<12?'am':'pm')};
+  if(cur)nx=`<b>Now:</b> ${e(cur.n)} · until ${hm(cur.b)}`;else if(nxt){const w=nxt.a-nowm;nx=`<b>Next:</b> ${e(nxt.n)} at ${hm(nxt.a)} · ${w<60?'in '+w+' min':'in '+Math.floor(w/60)+' h '+(w%60)+' min'}`}else if(rs.length)nx='<b>Done for today.</b> Nice work.';
+  if(nx)nx=`<div class="th2-next"><span>${nx}</span><button type="button" class="th2-keep" onclick="stDate=dateISO(new Date());stPlanner('day')">Behind? Adjust today</button></div>`}catch(x){}
+ const hh=`<div><div class="th2-time"><b>${e(tm)}</b><span>${e(tz)}</span></div><h2>${g}${nm?', '+e(nm):''}</h2><div class="d">${e(d.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</div>${term?`<span class="th2-chip"><i></i>${e(term)}</span>`:''}${nx}</div><div class="th2-hr"><div><div class="th2-pct">${pct}%</div><div class="th2-ps">${done} of ${total} done</div><div class="th2-leg"><span><i style="background:var(--accent)"></i>Lessons</span><span>${dayStats.n}/${dayStats.tot}</span><span><i style="background:var(--sage)"></i>To-do</span><span>${dn}/${jots().length}</span></div></div></div>`;
  if(!hd){const h=document.createElement('section');h.id='th2Hero';h.className='th2-hero card';root.prepend(h)}
  const hero=$('th2Hero');if(hero.dataset.h!==hh){hero.dataset.h=hh;hero.innerHTML=hh}
  // week strip
@@ -4904,18 +4970,22 @@ function today(){
  if(tc.dataset.h!==th){tc.dataset.h=th;tc.innerHTML=th}
  // floating add bar
  let ab=$('th2Add');if(!ab){ab=document.createElement('form');ab.id='th2Add';ab.setAttribute('onsubmit','return thAdd(this)');ab.innerHTML='<svg class="th2i" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--accent)"><path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800z"/></svg><input type="text" placeholder="Quick add a task for today…" aria-label="Quick add a task"><kbd>Ctrl K</kbd><button type="submit" aria-label="Add task"><svg class="th2i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>';document.body.appendChild(ab)}
- ab.classList.add('show')}
+ ab.classList.add('show');if(!ab.dataset.w){ab.dataset.w=1;ab.addEventListener('click',()=>{if(!ab.classList.contains('open')){ab.classList.add('open');ab.querySelector('input').focus()}});ab.addEventListener('focusout',()=>setTimeout(()=>{if(!ab.contains(document.activeElement)&&!ab.querySelector('input').value)ab.classList.remove('open')},150))}}
 
 // ---- theme plumbing ---------------------------------------------------------
-function apply(){const b=document.body;if(!b)return;b.classList.toggle('th2-dark',isTH()&&dark());
+const PAL={terracotta:'#d9773a',ocean:'#2f7fb5',forest:'#3f8a5a',plum:'#8a4fb0',rose:'#d9576b',gold:'#c9922a',slate:'#4a5d78'};
+function apply(){const b=document.body;if(!b)return;try{ext().ui??={};const u=ext().ui;b.dataset.th2p=u.palette||'terracotta';b.dataset.th2c=u.bySection===false?'0':'1';b.dataset.th2g=(window.mnState&&active(state()).g)||'Day'}catch(x){}b.classList.toggle('th2-dark',isTH()&&dark());
  if(isTH()){if(!$('th2-font')){const l=document.createElement('link');l.id='th2-font';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap';document.head.appendChild(l)}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark()?'#16140f':'#f4efe8'}}
 window.auStyle=(function(prev){return function(k){ext().ui??={};const u=ext().ui;if(k==='th'||k==='teacherhub'){S.theme=NAME}else if(k==='aurora'){S.theme=u.lastAurora||'Aurora Midnight'}else{S.theme=u.lastClassic&&u.lastClassic!==NAME?u.lastClassic:'Biro'}save();render()}})();
+let lastKey=null;
+function marks(){try{const d=new Date(),ds=dateISO(d),nm=d.getHours()*60+d.getMinutes();document.querySelectorAll('.pl-lesson.th2-now').forEach(x=>x.classList.remove('th2-now'));const m=t=>{const x=/^(\d{1,2}):(\d\d)$/.exec(t||'');return x?+x[1]*60+ +x[2]:null};
+ plRows(ds).forEach(l=>{const a=m(l.start),b=m(l.end);if(a!=null&&b!=null&&nm>=a&&nm<b&&!BRK.test(l.subject||l.name||''))document.querySelectorAll('.pl-lesson[data-st-date="'+ds+'"][data-st-id="'+l.id+'"]').forEach(x=>x.classList.add('th2-now'))})}catch(x){}}
 const _r=render;let migrated=false;
 render=function(){
- try{ext().ui??={};if(!migrated){migrated=true;if(!ext().ui.th2){ext().ui.th2=1;S.theme=NAME}}}catch(x){}
- _r();
- try{apply();if(isTH()){shell();today()}else{['th2Top','th2Tabs','th2Menu','th2Q','th2Add'].forEach(i=>$(i)?.remove())}}catch(x){console.warn('th2',x)}};
+ try{ext().ui??={};if(S.theme==='TeacherHub')S.theme=NAME;if(ext().ui.lastClassic==='TeacherHub')ext().ui.lastClassic='Biro';if(!migrated){migrated=true;if(!ext().ui.th2){ext().ui.th2=1;S.theme=NAME}}}catch(x){}
+ const key=(window.mnState&&mnState.item)||'';_r();
+ try{apply();if(isTH()){shell();today();marks();if(key!==lastKey){lastKey=key;const a=$('app');if(a){a.classList.add('th2-enter');setTimeout(()=>a.classList.remove('th2-enter'),400)}}}else{['th2Top','th2Tabs','th2Menu','th2Q','th2Add'].forEach(i=>$(i)?.remove())}}catch(x){console.warn('th2',x)}};
 if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(mode()==='auto')apply()});
 setInterval(()=>{try{if(isTH()&&!document.hidden){today();shell()}}catch(x){}},30000);
 })();
