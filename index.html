@@ -2892,7 +2892,7 @@ const css=document.createElement('style');css.textContent=`.rs-sheet{background:
    Cloud rules, auth and the owner-only model are untouched: this module only reads and writes S in memory and the usual save() path. */
 (function(){
 'use strict';
-const APP_VERSION='3.21.0',SCHEMA=3;
+const APP_VERSION='3.22.0',SCHEMA=3;
 window.HUB_VERSION=APP_VERSION;window.HUB_SCHEMA=SCHEMA;
 const el=id=>document.getElementById(id);
 
@@ -3841,6 +3841,134 @@ window.apGenerate=()=>generate(A());
 })();
 
 </script>
+<script id="mod-phonics">
+/* Phonics: placement tool (units 1-30, heart words, morphology) + Year 1 style phonics screening check */
+(function(){
+'use strict';
+const UNITS=[{"unit":1,"words":[{"n":1,"w":"pin","t":["p","i","n"]},{"n":2,"w":"sat","t":["s","a","t"]}],"heart":[]},{"unit":2,"words":[{"n":3,"w":"mop","t":["m"]},{"n":4,"w":"rod","t":["r","d"]},{"n":5,"w":"cot","t":["c","o"]},{"n":6,"w":"fig","t":["f","g"]}],"heart":["the","I","is","my","a","to"]},{"unit":3,"words":[{"n":7,"w":"hem","t":["h","e"]},{"n":8,"w":"bop","t":["b"]},{"n":9,"w":"kid","t":["k"]},{"n":10,"w":"luck","t":["l","u","ck"]}],"heart":["do","was","as","has","his"]},{"unit":4,"words":[{"n":11,"w":"jug","t":["j"]},{"n":12,"w":"wet","t":["w"]},{"n":13,"w":"van","t":["v"]},{"n":14,"w":"fix","t":["x"]},{"n":15,"w":"yes","t":["y"]},{"n":16,"w":"zap","t":["z"]}],"heart":["he","she","we","be","me","are"]},{"unit":5,"words":[{"n":17,"w":"quick","t":["qu"]},{"n":18,"w":"huff","t":["ff"]},{"n":19,"w":"well","t":["ll"]},{"n":20,"w":"mess","t":["ss"]},{"n":21,"w":"fizz","t":["zz"]},{"n":22,"w":"flag","t":["ccvc"]},{"n":23,"w":"lamp","t":["cvcc"]},{"n":24,"w":"twist","t":["ccvcc"]},{"n":25,"w":"scrub","t":["cccvc"]},{"n":26,"w":"logs","t":["-s"]}],"heart":["here","they","you","said","of","go","no","so","come","some"]},{"unit":6,"words":[{"n":27,"w":"shut","t":["sh"]},{"n":28,"w":"this","t":["th"]},{"n":29,"w":"sloth","t":["th"]},{"n":30,"w":"chest","t":["ch"]},{"n":31,"w":"rang","t":["ng"]},{"n":32,"w":"whip","t":["wh"]}],"heart":["were","saw","like","put","or","for"]},{"unit":7,"words":[{"n":33,"w":"pain","t":["ai"]},{"n":34,"w":"clay","t":["ay"]},{"n":35,"w":"feed","t":["ee"]},{"n":36,"w":"team","t":["ea"]},{"n":37,"w":"jumpy","t":["_y"]}],"heart":["where","there","your","one","once"]},{"unit":8,"words":[{"n":38,"w":"coin","t":["oi"]},{"n":39,"w":"joy","t":["oy"]},{"n":40,"w":"fly","t":["_y"]},{"n":41,"w":"tight","t":["igh"]},{"n":42,"w":"spoon","t":["oo"]},{"n":43,"w":"took","t":["oo"]}],"heart":["does","done","two","who","says"]},{"unit":9,"words":[{"n":1,"w":"loud","t":["ou"]},{"n":2,"w":"town","t":["ow"]},{"n":3,"w":"coat","t":["oa"]},{"n":4,"w":"slow","t":["ow"]},{"n":5,"w":"frogs","t":["-s"]},{"n":6,"w":"boxes","t":["-es"]},{"n":7,"w":"fishing","t":["-ing"]},{"n":8,"w":"yard","t":["ar"]}],"heart":["all","gone","want","what"]},{"unit":10,"words":[{"n":9,"w":"mask","t":["a"]},{"n":10,"w":"term","t":["er"]},{"n":11,"w":"dirt","t":["ir"]},{"n":12,"w":"burn","t":["ur"]},{"n":13,"w":"smelled","t":["-ed"]},{"n":14,"w":"helped","t":["-ed"]},{"n":15,"w":"folded","t":["-ed"]},{"n":16,"w":"restart","t":["re-"]},{"n":17,"w":"unplug","t":["un-"]},{"n":18,"w":"cord","t":["or"]}],"heart":["friend","because","again","against","their"]},{"unit":11,"words":[{"n":19,"w":"snore","t":["ore"]},{"n":20,"w":"lawn","t":["aw"]},{"n":21,"w":"surfer","t":["-er"]},{"n":22,"w":"darker","t":["-er"]},{"n":23,"w":"looks","t":["-s"]},{"n":24,"w":"rushes","t":["-es"]},{"n":25,"w":"plate","t":["a_e"]}],"heart":["very","laugh","people"]},{"unit":12,"words":[{"n":26,"w":"rise","t":["i_e","s"]},{"n":27,"w":"drove","t":["o_e"]},{"n":28,"w":"these","t":["e_e"]},{"n":29,"w":"tube","t":["u_e"]},{"n":30,"w":"flute","t":["u_e"]},{"n":31,"w":"paper","t":["a"]},{"n":32,"w":"female","t":["e"]},{"n":33,"w":"lion","t":["i"]},{"n":34,"w":"over","t":["o"]},{"n":35,"w":"emu","t":["u"]},{"n":36,"w":"saving","t":["-ing drop [e]"]},{"n":37,"w":"dived","t":["-ed drop [e]"]},{"n":38,"w":"wiper","t":["-er drop [e]"]},{"n":39,"w":"hatch","t":["tch"]}],"heart":["other","brother","mother","love","should","could","would","any","many"]},{"unit":13,"words":[{"n":40,"w":"torch","t":["ch"]},{"n":41,"w":"hedge","t":["dge"]},{"n":42,"w":"cage","t":["ge"]},{"n":43,"w":"candle","t":["_le"]},{"n":44,"w":"humming","t":["-ing 1:1:1 doubling"]},{"n":45,"w":"jogged","t":["-ed 1:1:1 doubling"]},{"n":46,"w":"trimmer","t":["-er 1:1:1 doubling"]}],"heart":["buy","beautiful","hour"]},{"unit":14,"words":[{"n":47,"w":"chew","t":["ew"]},{"n":48,"w":"stew","t":["ew"]},{"n":49,"w":"blue","t":["ue"]},{"n":50,"w":"argue","t":["ue"]},{"n":51,"w":"spies","t":["-es change [y] to [i]"]},{"n":52,"w":"cried","t":["-ed change [y] to [i]"]},{"n":53,"w":"drier","t":["-er change [y] to [i]"]}],"heart":["eye","water","school","family","cousin"]},{"unit":15,"words":[{"n":54,"w":"chair","t":["air"]},{"n":55,"w":"glare","t":["_are"]},{"n":56,"w":"relaxing","t":["-ing"]},{"n":57,"w":"thrilled","t":["-ed"]}],"heart":["can't","don't","won't","hadn't","didn't","couldn't","wouldn't","shouldn't"]},{"unit":16,"words":[{"n":58,"w":"near","t":["ear"]},{"n":59,"w":"steer","t":["eer"]},{"n":60,"w":"sleepy","t":["-y"]},{"n":61,"w":"softly","t":["-ly"]}],"heart":["I’ll","he'll","she'll","we'll","I’d","he'd","she'd"]},{"unit":17,"words":[{"n":62,"w":"race","t":["ce"]},{"n":63,"w":"pencil","t":["ci"]},{"n":64,"w":"cyclone","t":["cy"]},{"n":65,"w":"ginger","t":["gi","ge"]},{"n":66,"w":"energy","t":["gy"]},{"n":67,"w":"thankful","t":["-ful"]}],"heart":["I’ve","you've","we've","he's","she's","it's","we're","you're","they're"]},{"unit":18,"words":[{"n":1,"w":"grey","t":["ey"]},{"n":2,"w":"steak","t":["ea"]}],"heart":[]},{"unit":19,"words":[{"n":3,"w":"chimney","t":["ey"]},{"n":4,"w":"brief","t":["ie"]},{"n":5,"w":"piano","t":["i"]}],"heart":[]},{"unit":20,"words":[{"n":6,"w":"pie","t":["ie"]},{"n":7,"w":"dislike","t":["dis-"]}],"heart":[]},{"unit":21,"words":[{"n":8,"w":"tiptoe","t":["oe"]},{"n":9,"w":"misprint","t":["mis-"]}],"heart":[]},{"unit":22,"words":[{"n":10,"w":"worst","t":["or"]},{"n":11,"w":"calf","t":["al"]},{"n":12,"w":"spotless","t":["-less"]}],"heart":[]},{"unit":23,"words":[{"n":13,"w":"launch","t":["au"]},{"n":14,"w":"floor","t":["oor"]},{"n":15,"w":"fourth","t":["our"]},{"n":16,"w":"darkest","t":["-est"]},{"n":17,"w":"sadness","t":["-ness"]}],"heart":[]},{"unit":24,"words":[{"n":18,"w":"ready","t":["ea"]},{"n":19,"w":"wasp","t":["wa"]},{"n":20,"w":"front","t":["o"]},{"n":21,"w":"mind","t":["i"]},{"n":22,"w":"both","t":["o"]},{"n":23,"w":"payment","t":["-ment"]}],"heart":[]},{"unit":25,"words":[{"n":24,"w":"chemist","t":["ch"]},{"n":25,"w":"myth","t":["y"]},{"n":26,"w":"dolphin","t":["ph"]},{"n":27,"w":"chef","t":["ch"]},{"n":28,"w":"sure","t":["s"]},{"n":29,"w":"artist","t":["-ist"]}],"heart":[]},{"unit":26,"words":[{"n":30,"w":"knife","t":["kn"]},{"n":31,"w":"sign","t":["gn"]},{"n":32,"w":"wrong","t":["wr"]},{"n":33,"w":"lamb","t":["mb"]},{"n":34,"w":"guest","t":["gu"]},{"n":35,"w":"ghost","t":["gh"]},{"n":36,"w":"prepay","t":["pre-"]}],"heart":[]},{"unit":27,"words":[{"n":37,"w":"soup","t":["ou"]},{"n":38,"w":"push","t":["u"]},{"n":39,"w":"report","t":["-port-"]}],"heart":[]},{"unit":28,"words":[{"n":40,"w":"carpet","t":["c"]},{"n":41,"w":"beak","t":["k"]},{"n":42,"w":"quack","t":["ck"]},{"n":43,"w":"rabbit","t":["bb"]},{"n":44,"w":"kitten","t":["tt"]},{"n":45,"w":"puddle","t":["dd"]},{"n":46,"w":"inform","t":["-form-"]}],"heart":[]},{"unit":29,"words":[{"n":47,"w":"action","t":["-ion"]},{"n":48,"w":"joyous","t":["-ous"]},{"n":49,"w":"belong","t":["be-"]},{"n":50,"w":"nonstop","t":["non-"]},{"n":51,"w":"indent","t":["in-"]},{"n":52,"w":"import","t":["im-"]},{"n":53,"w":"subway","t":["sub-"]},{"n":54,"w":"explain","t":["ex-"]},{"n":55,"w":"washable","t":["-able"]},{"n":56,"w":"multistep","t":["multi-"]}],"heart":[]},{"unit":30,"words":[{"n":57,"w":"subject","t":["-ject-"]},{"n":58,"w":"respect","t":["-spect-"]},{"n":59,"w":"predict","t":["-dict-"]},{"n":60,"w":"distract","t":["-tract-"]},{"n":61,"w":"instruct","t":["-struct-"]}],"heart":[]}];
+const SCR_DEFAULT=[['sun',0],['dog',0],['zat',1],['mist',0],['flag',0],['vib',1],['shed',0],['chip',0],['jop',1],['ring',0],['lamp',0],['kem',1],
+['train',0],['glimp',1],['boat',0],['spoat',1],['night',0],['dright',1],['coin',0],['foin',1],['farm',0],['narb',1],['storm',0],['clort',1],['bird',0],['fird',1],['cloud',0],['broud',1],['snow',0],['smeb',1],['cake',0],['crain',1],['bike',0],['plite',1],['tube',0],['vube',1],['jeet',1],['sneff',1],['woom',1],['thazz',1]];
+const TAB1='Phonics placement',TAB2='Phonics screening check';
+const P=()=>{const x=ext();x.phonics??={p:{},dates:{},scr:{},scrDate:'',words:null,pass:32,sections:12};return x.phonics};
+const words=()=>P().words||SCR_DEFAULT;
+let view='enter',unit=1,kind='spell',scrView='enter';
+const isMorph=t=>t.includes('-');
+const items=(u,k)=>{const U=UNITS.find(x=>x.unit===u);if(!U)return[];
+ if(k==='heart')return U.heart.map((w,i)=>({key:'h'+u+'.'+i,word:w,t:''}));
+ const out=[];U.words.forEach((w,wi)=>w.t.forEach((t,ti)=>{if(k==='morph'?isMorph(t):(k==='spell'))out.push({key:u+'.'+wi+'.'+ti,word:w.w,t,wi})}));return out};
+const allItems=k=>UNITS.flatMap(U=>items(U.unit,k));
+const val=(sid,key)=>(P().p[sid]||{})[key]||'';
+const pct=(sid,list)=>{let y=0,n=0;list.forEach(i=>{const v=val(sid,i.key);if(v==='y')y++;else if(v==='n')n++});return y+n?y/(y+n):null};
+const classPct=(list)=>{let y=0,n=0;S.students.forEach(s=>list.forEach(i=>{const v=val(s.id,i.key);if(v==='y')y++;else if(v==='n')n++}));return y+n?y/(y+n):null};
+const fmt=x=>x==null?'–':Math.round(x*100)+'%';
+const cls=x=>x==null?'':x>=.8?'ok':x>=.5?'mid':'low';
+const st=document.createElement('style');
+st.textContent=`
+.ph-bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.ph-bar button{border-radius:99px;padding:6px 12px;font-size:13px}
+.ph-bar button.on{background:var(--accent,#3b5bdb);color:#fff;border-color:transparent}
+.ph-wrap{overflow:auto;max-width:100%;border:1px solid var(--line,#ddd);border-radius:14px}
+.ph-t{border-collapse:separate;border-spacing:0;font-size:13px}
+.ph-t th,.ph-t td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line,#eee);white-space:nowrap;background:var(--panel,#fff)}
+.ph-t thead th{position:sticky;top:0;z-index:2;font-weight:700}
+.ph-t .nm{position:sticky;left:0;z-index:3;text-align:left;min-width:130px;background:var(--panel,#fff);font-weight:600}
+.ph-t .tg{font-weight:400;opacity:.75;font-size:11.5px}
+.ph-c{width:30px;height:30px;min-width:0!important;padding:0!important;border-radius:8px!important;font-weight:800;cursor:pointer;border:1px solid var(--line,#ccc)!important;background:transparent!important;color:inherit}
+.ph-c.y{background:#2e9e5b!important;color:#fff!important;border-color:#2e9e5b!important}
+.ph-c.n{background:#d9534f!important;color:#fff!important;border-color:#d9534f!important}
+.ph-tot.ok{background:#d6f0de!important;color:#145c33}.ph-tot.mid{background:#fff1cf!important;color:#6b4a00}.ph-tot.low{background:#fbdcda!important;color:#7a1c18}
+.ph-mini{font-size:11.5px;padding:3px 8px!important;border-radius:99px!important}
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ph-chip{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;border:1px solid var(--line,#ddd)}
+.ph-chip.ok{background:#e6f5ec}.ph-chip.mid{background:#fff6dc}.ph-chip.low{background:#fde6e4}
+.ph-scr .ph-w{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid var(--line,#eee)}
+.ph-scr .ph-w b{min-width:70px;font-size:18px}
+.ph-pseudo{font-size:11px;padding:1px 8px;border-radius:99px;background:#efe4fb;color:#5b2a86}
+.ph-hide-ink{color:transparent}
+@media(max-width:760px){.ph-t .nm{min-width:96px}}
+`;
+document.head.appendChild(st);
+const dateOf=u=>P().dates[u]||'';
+window.phSet=(sid,key,v)=>{const p=P().p[sid]??={};const c=p[key]||'';const n=c===''?'y':c==='y'?'n':'';if(n)p[key]=n;else delete p[key];save();render()};
+window.phRow=(sid,v)=>{const p=P().p[sid]??={};items(unit,kind).forEach(i=>{if(v)p[i.key]=v;else delete p[i.key]});save();render()};
+window.phView=v=>{view=v;render()};
+window.phUnit=u=>{unit=u;render()};
+window.phKind=k=>{kind=k;render()};
+window.phDate=v=>{P().dates[unit]=v;save()};
+window.phScrView=v=>{scrView=v;render()};
+window.phScrSet=(sid,i)=>{const r=(P().scr[sid]??={d:P().scrDate,r:{}}).r;const c=r[i];if(c===undefined)r[i]=1;else if(c===1)r[i]=0;else delete r[i];save();render()};
+window.phScrAll=(sid)=>{const r=(P().scr[sid]??={d:P().scrDate,r:{}}).r;words().forEach((w,i)=>{if(r[i]===undefined)r[i]=1});save();render()};
+window.phScrDate=v=>{P().scrDate=v;save()};
+window.phScrPass=v=>{P().pass=Math.max(0,Math.min(words().length,+v||0));save();render()};
+window.phScrWords=t=>{const l=t.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const ps=/\*$/.test(x);return[x.replace(/\*$/,'').trim(),ps?1:0]});if(l.length){P().words=l;P().scr={};save();render()}};
+window.phScrReset=()=>{if(confirm('Reset to the built-in 40 words? Entered results will be cleared.')){P().words=null;P().scr={};save();render()}};
+function noStudents(){return '<section class="card"><p class="muted">Add students on the Class list first (Info &amp; Settings → Class list).</p></section>'}
+function head(tab){return title('Literacy')+tabs(moduleTabs.Literacy,tab,'pickModule')}
+function placement(){
+ if(!S.students.length)return head(TAB1)+noStudents();
+ const bt=(id,l)=>`<button type="button" class="${view===id?'on':''}" onclick="phView('${id}')">${l}</button>`;
+ let h=head(TAB1)+`<section class="card"><h2>Phonics &amp; spelling placement · Units 1–30</h2><p class="muted">Tap a box to cycle ✓ (correct) → ✗ (incorrect) → blank. A student is secure in a unit at 80% or more.</p><div class="ph-bar">${bt('enter','Enter results')}${bt('class','Class overview')}${bt('students','Student summary')}</div>`;
+ if(view==='enter')h+=enter();else if(view==='class')h+=classView();else h+=studentView();
+ return h+'</section>'}
+function enter(){
+ const ranges=[[1,8],[9,17],[18,30]];
+ const us=UNITS.map(U=>`<button type="button" class="${U.unit===unit?'on':''}" onclick="phUnit(${U.unit})">${U.unit}</button>`).join('');
+ const kb=(k,l)=>`<button type="button" class="${kind===k?'on':''}" onclick="phKind('${k}')">${l}</button>`;
+ const list=items(unit,kind);
+ let h=`<div class="ph-bar" aria-label="Unit">${us}</div><div class="ph-bar">${kb('spell','Spelling (PGCs)')}${kb('heart','Heart words')}${kb('morph','Morphology')}<label style="margin-left:auto">Date <input type="date" value="${e(dateOf(unit))}" onchange="phDate(this.value)"></label></div>`;
+ if(!list.length)return h+`<p class="muted">No ${kind==='heart'?'heart words':kind==='morph'?'morphology targets':'items'} in Unit ${unit}.</p>`;
+ // header grouped by word
+ let hw='',ht='';const groups=[];list.forEach(i=>{const g=groups[groups.length-1];if(g&&g.w===i.word&&kind!=='heart')g.n++;else groups.push({w:i.word,n:1})});
+ hw=groups.map(g=>`<th colspan="${g.n}">${e(g.w)}</th>`).join('');ht=kind==='heart'?'':list.map(i=>`<th class="tg">${e(i.t)}</th>`).join('');
+ const rows=S.students.map(s=>{const p=pct(s.id,list);
+  return `<tr><td class="nm">${e(s.name)}</td><td class="ph-tot ${cls(p)}"><b>${fmt(p)}</b></td>${list.map(i=>{const v=val(s.id,i.key);return `<td><button type="button" class="ph-c ${v}" aria-label="${e(i.word+' '+i.t)}" onclick="phSet('${s.id}','${i.key}')">${v==='y'?'✓':v==='n'?'✗':''}</button></td>`}).join('')}<td><button type="button" class="ph-mini" onclick="phRow('${s.id}','y')">All ✓</button> <button type="button" class="ph-mini" onclick="phRow('${s.id}','')">Clear</button></td></tr>`}).join('');
+ const cp=list.map(i=>{const p=classPct(list.filter(x=>x.key===i.key));return `<td class="ph-tot ${cls(p)}">${fmt(p)}</td>`}).join('');
+ h+=`<div class="ph-wrap"><table class="ph-t"><thead><tr><th class="nm">Student</th><th rowspan="2">Unit</th>${hw}<th rowspan="2"></th></tr>${ht?`<tr><th class="nm"></th>${ht}</tr>`:''}</thead><tbody>${rows}<tr><td class="nm">Class</td><td class="ph-tot ${cls(classPct(list))}"><b>${fmt(classPct(list))}</b></td>${cp}<td></td></tr></tbody></table></div>`;
+ return h}
+function classView(){
+ const rowsU=UNITS.map(U=>{const a=items(U.unit,'spell'),m=items(U.unit,'morph'),hw=items(U.unit,'heart');return {u:U.unit,sp:classPct(a),mo:classPct(m),he:classPct(hw)}});
+ const tgt=allItems('spell').map(i=>({...i,p:classPct([i])})).filter(i=>i.p!=null);
+ const worst=tgt.sort((a,b)=>a.p-b.p).slice(0,12);
+ const hw=allItems('heart').map(i=>({...i,p:classPct([i])})).filter(i=>i.p!=null).sort((a,b)=>a.p-b.p).slice(0,10);
+ let h=`<h3>Class average by unit</h3><div class="ph-grid">${rowsU.map(r=>`<div class="ph-chip ${cls(r.sp)}"><span><b>Unit ${r.u}</b></span><span>${fmt(r.sp)}${r.he!=null?' · ♥ '+fmt(r.he):''}${r.mo!=null?' · M '+fmt(r.mo):''}</span></div>`).join('')}</div>`;
+ h+=`<h3>Needs reteaching (lowest PGCs / morphemes)</h3>`+(worst.length?`<div class="ph-grid">${worst.map(i=>`<div class="ph-chip ${cls(i.p)}"><span><b>${e(i.t)}</b> · ${e(i.word)}</span><span>${fmt(i.p)} <small>U${i.key.split('.')[0]}</small></span></div>`).join('')}</div>`:'<p class="muted">Enter some results first.</p>');
+ if(hw.length)h+=`<h3>Heart words to revisit</h3><div class="ph-grid">${hw.map(i=>`<div class="ph-chip ${cls(i.p)}"><span><b>${e(i.word)}</b></span><span>${fmt(i.p)}</span></div>`).join('')}</div>`;
+ return h}
+function startUnit(sid){let last=0,first=null;UNITS.forEach(U=>{const p=pct(sid,items(U.unit,'spell'));if(p!=null){last=U.unit;if(first==null&&p<.8)first=U.unit}});return last?(first||Math.min(30,last+1)):null}
+function studentView(){
+ const th=UNITS.map(U=>`<th>${U.unit}</th>`).join('');
+ const rows=S.students.map(s=>{const su=startUnit(s.id);return `<tr><td class="nm">${e(s.name)}</td><td><b>${su?'Unit '+su:'–'}</b></td>${UNITS.map(U=>{const p=pct(s.id,items(U.unit,'spell'));return `<td class="ph-tot ${cls(p)}">${p==null?'':Math.round(p*100)}</td>`}).join('')}<td class="ph-tot ${cls(pct(s.id,allItems('heart')))}">${fmt(pct(s.id,allItems('heart')))}</td></tr>`}).join('');
+ return `<p class="muted">Percent correct per unit (green 80%+). "Start at" is the first assessed unit under 80%, or the unit after the last one assessed.</p><div class="ph-wrap"><table class="ph-t"><thead><tr><th class="nm">Student</th><th>Start at</th>${th}<th>♥ words</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+// ---------- screening check ----------
+function scrScore(s){const rec=P().scr[s.id];if(!rec)return null;const r=rec.r;let c=0,n=0,rc=0,pc=0;words().forEach((w,i)=>{if(r[i]===undefined)return;n++;if(r[i]===1){c++;w[1]?pc++:rc++}});return {c,n,rc,pc}}
+function screening(){
+ if(!S.students.length)return head(TAB2)+noStudents();
+ const W=words(),pass=P().pass,np=W.filter(w=>w[1]).length;
+ const bt=(id,l)=>`<button type="button" class="${scrView===id?'on':''}" onclick="phScrView('${id}')">${l}</button>`;
+ let h=head(TAB2)+`<section class="card ph-scr"><h2>Phonics screening check</h2><p class="muted">${W.length} words (${W.length-np} real, ${np} pseudo-words). Student reads each word aloud; tap once for ✓ (decoded correctly), again for ✗. Pass mark <input type="number" value="${pass}" min="0" max="${W.length}" style="width:64px" onchange="phScrPass(this.value)"> / ${W.length} (editable).</p><div class="ph-bar">${bt('enter','Enter results')}${bt('class','Class results')}${bt('words','Word list')}<label style="margin-left:auto">Date <input type="date" value="${e(P().scrDate)}" onchange="phScrDate(this.value)"></label></div>`;
+ if(scrView==='enter'){
+  const head2=W.map((w,i)=>`<th>${e(w[0])}${w[1]?'<br><span class="ph-pseudo">pseudo</span>':''}</th>`).join('');
+  const rows=S.students.map(s=>{const sc=scrScore(s),r=(P().scr[s.id]||{}).r||{};const ok=sc&&sc.n&&sc.c>=pass;
+   return `<tr><td class="nm">${e(s.name)}</td><td class="ph-tot ${sc&&sc.n?(ok?'ok':'low'):''}"><b>${sc&&sc.n?sc.c+'/'+W.length:'–'}</b></td>${W.map((w,i)=>`<td><button type="button" class="ph-c ${r[i]===1?'y':r[i]===0?'n':''}" aria-label="${e(w[0])}" onclick="phScrSet('${s.id}',${i})">${r[i]===1?'✓':r[i]===0?'✗':''}</button></td>`).join('')}<td><button type="button" class="ph-mini" onclick="phScrAll('${s.id}')">Rest ✓</button></td></tr>`}).join('');
+  h+=`<div class="ph-wrap"><table class="ph-t"><thead><tr><th class="nm">Student</th><th>Score</th>${head2}<th></th></tr></thead><tbody>${rows}</tbody></table></div>`}
+ else if(scrView==='class'){
+  const sc=S.students.map(s=>({s,x:scrScore(s)})).filter(a=>a.x&&a.x.n);
+  const passN=sc.filter(a=>a.x.c>=pass).length;
+  const miss=W.map((w,i)=>{let m=0,t=0;S.students.forEach(s=>{const v=((P().scr[s.id]||{}).r||{})[i];if(v!==undefined){t++;if(v===0)m++}});return{w,m,t}}).filter(a=>a.t&&a.m).sort((a,b)=>b.m/b.t-a.m/a.t).slice(0,12);
+  h+=`<div class="ph-grid"><div class="ph-chip ${sc.length&&passN===sc.length?'ok':'mid'}"><span><b>Met the standard</b></span><span>${passN} of ${sc.length}</span></div><div class="ph-chip"><span><b>Class average</b></span><span>${sc.length?(sc.reduce((a,b)=>a+b.x.c,0)/sc.length).toFixed(1):'–'} / ${W.length}</span></div><div class="ph-chip"><span><b>Real words</b></span><span>${sc.length?fmt(sc.reduce((a,b)=>a+b.x.rc,0)/(sc.length*(W.length-np))):'–'}</span></div><div class="ph-chip"><span><b>Pseudo-words</b></span><span>${sc.length&&np?fmt(sc.reduce((a,b)=>a+b.x.pc,0)/(sc.length*np)):'–'}</span></div></div>`;
+  h+=`<h3>Students</h3><div class="ph-wrap"><table class="ph-t"><thead><tr><th class="nm">Student</th><th>Score</th><th>Real</th><th>Pseudo</th><th>Result</th></tr></thead><tbody>${sc.map(a=>`<tr><td class="nm">${e(a.s.name)}</td><td><b>${a.x.c}/${W.length}</b></td><td>${a.x.rc}</td><td>${a.x.pc}</td><td class="ph-tot ${a.x.c>=pass?'ok':'low'}">${a.x.c>=pass?'Met':'Not yet'}</td></tr>`).join('')||'<tr><td class="nm">No results yet</td><td colspan="4"></td></tr>'}</tbody></table></div>`;
+  h+=`<h3>Most-missed words</h3>`+(miss.length?`<div class="ph-grid">${miss.map(a=>`<div class="ph-chip low"><span><b>${e(a.w[0])}</b> ${a.w[1]?'<span class="ph-pseudo">pseudo</span>':''}</span><span>${a.m}/${a.t}</span></div>`).join('')}</div>`:'<p class="muted">No missed words yet.</p>')}
+ else{
+  h+=`<p class="muted">One word per line. Add * at the end of a pseudo-word. Saving a new list clears entered results.</p><textarea id="phWords" rows="14" style="width:100%">${e(W.map(w=>w[0]+(w[1]?'*':'')).join('\n'))}</textarea><div class="ph-bar"><button type="button" class="primary" onclick="phScrWords(document.getElementById('phWords').value)">Save word list</button><button type="button" onclick="phScrReset()">Reset to built-in list</button></div>`}
+ return h+'</section>'}
+moduleTabs.Literacy.push(TAB1,TAB2);
+const _m=modulePage;
+modulePage=function(){if(page==='Literacy'){const t=moduleTab[page];if(t===TAB1)return placement();if(t===TAB2)return screening()}return _m()};
+window.phOpen=t=>{page='Literacy';moduleTab.Literacy=t;board=false;document.body.classList.remove('board');render()};
+window.mnExtra=Object.assign(window.mnExtra||{},{'Phonics placement tool':()=>phOpen(TAB1),'Phonics screening check':()=>phOpen(TAB2)});
+})();
+
+</script>
 <script id="mod-menu">
 /* ATLAS 3 · Short menu + search. 54 pages are grouped into 17 menu items; each opens with a tab strip for its sibling pages. */
 (function(){
@@ -3861,7 +3989,7 @@ const MENU=[
  ['Groups & seating',[['Learning groups','Learning groups'],['Seating','Seating arrangements']]]]],
 ['Assessment',[
  ['Assessment',[['Centre','Assessment centre'],['Dashboard','Assessment dashboard'],['Compare','Assignment comparison'],['Missing','Missing assessments'],['Heatmap','Assessment heatmap']]],
- ['Literacy & numeracy',[['DIBELS','DIBELS ORF & MAZE'],['Reading','Reading assessments'],['Spelling','Spelling assessments'],['Numeracy','Numeracy assessments']]]]],
+ ['Literacy & numeracy',[['DIBELS','DIBELS ORF & MAZE'],['Phonics placement','Phonics placement tool'],['Phonics check','Phonics screening check'],['Reading','Reading assessments'],['Spelling','Spelling assessments'],['Numeracy','Numeracy assessments']]]]],
 ['Reporting',[
  ['Reports',[['Gradebooks','Gradebooks'],['Semester reports','Semester reports'],['Comment bank','Comment bank'],['Comment builder','Comment builder'],['Tracker','Reporting tracker']]]]],
 ['Teaching Tools',[
@@ -3897,7 +4025,7 @@ function build(){
  const nav=document.getElementById('nav');if(!nav)return;
  const old=[...nav.querySelectorAll('.v11-menu button')];if(!old.length)return;
  const icons={};nav.querySelectorAll('details.v11-group').forEach(d=>{const s=d.querySelector('summary');icons[(s.textContent.replace(s.firstElementChild?s.firstElementChild.textContent:'','')).trim()]=s.firstElementChild?s.firstElementChild.outerHTML:''});
- ORIG={};const cands=[];old.forEach(b=>{const l=b.textContent.trim();ORIG[l]=b;if(b.classList.contains('v11-selected'))cands.push(l)});const itemOf=l=>{for(const [g,its] of MENU)for(const [n,tabs] of its)if(tabs.some(t=>t[1]===l))return n;return null};let sel=cands.includes(LAST)||(LAST&&cands.some(c=>itemOf(c)===itemOf(LAST)))?LAST:(cands[0]||'');if(!sel&&typeof stView!=='undefined'&&stView==='Central student profiles')sel='Whole-class overview';
+ ORIG={};const cands=[];old.forEach(b=>{const l=b.textContent.trim();ORIG[l]=b;if(b.classList.contains('v11-selected'))cands.push(l)});Object.entries(window.mnExtra||{}).forEach(([l,f])=>{ORIG[l]={click:f,classList:{contains:()=>false}}});const itemOf=l=>{for(const [g,its] of MENU)for(const [n,tabs] of its)if(tabs.some(t=>t[1]===l))return n;return null};let sel=cands.includes(LAST)||(LAST&&cands.some(c=>itemOf(c)===itemOf(LAST)))?LAST:(cands[0]||'');if(!sel&&typeof stView!=='undefined'&&stView==='Central student profiles')sel='Whole-class overview';
  const used=new Set();let curItem=null;
  const frag=document.createDocumentFragment();
  const open=el=>{if(el){LAST=Object.keys(ORIG).find(k=>ORIG[k]===el)||'';el.click()}};
